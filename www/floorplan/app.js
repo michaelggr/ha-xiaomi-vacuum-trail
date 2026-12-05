@@ -42,8 +42,10 @@
   function getHass() {
     try {
       const el = window.parent.document.querySelector('home-assistant');
-      return (el && el.hass) || null;
-    } catch (e) { return null; }
+      if (el && el.hass) return el.hass;
+    } catch (e) { /* 独立打开或跨域 iframe，继续用本地 hass */ }
+    // 独立打开 /local 页面时，用 wb-hass.js 基于浏览器登录态建立的连接
+    return window.__wbHass || null;
   }
 
   /* demo 模式的数据，仅用于本地预览/截图 */
@@ -752,6 +754,8 @@
   /* ---------------- 主循环 ---------------- */
   /* ---------------- 房间标签（HTML 叠加，保证文字清晰） ---------------- */
   const tagEls = {};
+  // 与扫地机页保持一致：地面材质直接显示在 3D 房间标签上
+  const FLOOR_LABEL = { wood: '木地板', tile: '瓷砖', bath: '瓷砖', balcony: '瓷砖' };
   function buildTags() {
     const box = $('#labels');
     box.innerHTML = '';
@@ -759,7 +763,7 @@
       const el = document.createElement('div');
       el.className = 'room-tag';
       el.dataset.room = r.id;
-      el.innerHTML = '<span class="tag-name"></span><span class="tag-note"></span>';
+      el.innerHTML = '<span class="tag-name"></span><span class="tag-note mat"></span><span class="tag-note warn"></span>';
       el.style.display = 'none';
       box.appendChild(el);
       tagEls[r.id] = el;
@@ -775,11 +779,13 @@
       const t = roomTemp(r, main);
       const txt = t == null ? r.name : r.name + ' ' + fmtT(t) + '°';
       // 次卧没让扫地机进去建图，在 3D 标签上直接标出来，避免和扫地机分区混淆
-      const note = r.name === '次卧' && vacRoomsMapped.length && vacRoomsMapped.indexOf(r.name) < 0 ? '未建图' : '';
-      const key = txt + '|' + note;
+      const unmapped = r.name === '次卧' && vacRoomsMapped.length && vacRoomsMapped.indexOf(r.name) < 0 ? '未建图' : '';
+      const mat = FLOOR_LABEL[r.floor] || '';
+      const key = txt + '|' + mat + '|' + unmapped;
       if (el.dataset.key !== key) {
         el.querySelector('.tag-name').textContent = txt;
-        el.querySelector('.tag-note').textContent = note;
+        el.querySelector('.tag-note.mat').textContent = mat;
+        el.querySelector('.tag-note.warn').textContent = unmapped;
         el.dataset.key = key;
       }
       el.classList.toggle('lit', roomLit(r));

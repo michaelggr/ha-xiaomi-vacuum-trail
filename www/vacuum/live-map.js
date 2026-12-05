@@ -26,8 +26,9 @@
   function getHass() {
     try {
       const el = window.parent.document.querySelector('home-assistant');
-      return (el && el.hass) || null;
-    } catch (e) { return null; }
+      if (el && el.hass) return el.hass;
+    } catch (e) { /* 独立打开页面时走本地连接 */ }
+    return window.__wbHass || null;
   }
 
   // 射线法：判断设备坐标点是否落在地毯多边形里

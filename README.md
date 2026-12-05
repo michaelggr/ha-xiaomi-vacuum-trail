@@ -114,6 +114,7 @@ ws.onmessage = (e) => {
 2. 换设备时改 `data.js` 顶部的 `VAC_KEY`（米家集成生成的实体 ID 中段，形如 `xiaomi_cn_<did>_<model>`）。
 3. 参考 `docs/lovelace-example.yaml` 添加视图（依赖自定义卡片 `custom:wb-frame`）。
 4. 静态资源改完后要把 iframe URL 的 `?v=` 递增，避免 HA Service Worker 缓存旧文件。
+5. 三个页面都带 `wb-hass.js`：嵌入 HA 时直接用父窗口的 `hass`；独立打开 `/local/...` 时会用当前浏览器已有的 HA 登录态建立轻量连接，按钮同样可以控制真实设备。
 
 扫地机页优先用 WebSocket 拉本集成的解密栅格地图实时渲染（含机器人、朝向、轨迹和地毯多边形）；
 取不到时降级到 `MAP_ROOMS` 房间色块示意图。3D 户型页也复用 `/extras` 的房间/地毯数据，

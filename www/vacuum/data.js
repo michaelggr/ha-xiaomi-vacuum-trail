@@ -20,9 +20,10 @@ const MAP_ROOMS = [
   { name: '北阳台', rects: [[0, 0, 2.7, 1.2]], color: '#4caf7d', icon: 'balcony', mat: '瓷砖' },
   { name: '餐厅', rects: [[0, 1.2, 2.7, 2.5]], color: '#f0a93b', icon: 'table', mat: '木地板' },
   { name: '厨房', rects: [[2.7, 0, 1.8, 1.9]], color: '#37bfa5', icon: 'stove', mat: '瓷砖' },
-  { name: '公卫', rects: [[4.5, 0, 2.0, 2.4]], color: '#5b8ff9', icon: 'toilet', mat: '瓷砖' },
+  { name: '公卫', rects: [[4.5, 0, 2.0, 1.3]], color: '#5b8ff9', icon: 'toilet', mat: '瓷砖' },
+  { name: '公卫干区', rects: [[4.5, 1.3, 2.0, 1.1]], color: '#7bb6ef', icon: 'mirror', mat: '瓷砖' },
   { name: '北卧', rects: [[6.5, 0, 4.6, 3.0]], color: '#e8934a', icon: 'bed', mat: '木地板' },
-  { name: '走廊', rects: [[2.7, 1.9, 1.8, 1.8], [4.5, 2.4, 2.0, 2.8]], color: '#7c9bf0', icon: 'hall', mat: '木地板' },
+  { name: '走廊', rects: [[2.7, 1.9, 1.8, 1.8], [4.5, 2.4, 2.0, 2.8]], color: '#7c9bf0', icon: 'hall', mat: '瓷砖' },
   { name: '主卫', rects: [[6.5, 3.0, 1.3, 2.2]], color: '#4a9dd8', icon: 'shower', mat: '瓷砖' },
   { name: '客厅', rects: [[0, 3.7, 4.5, 5.3]], color: '#f2c94c', icon: 'sofa', mat: '木地板' },
   { name: '次卧', rects: [[4.5, 5.2, 3.3, 4.1]], color: '#e2735a', icon: 'bed', mat: '木地板' },
@@ -89,7 +90,8 @@ const BASE_ACTIONS = [
 
 const MODE_BUTTONS = [
   { t: '只扫地', icon: 'sweep', btn: `button.${VAC_KEY}_start_only_sweep_a_2_4` },
-  { t: '只拖地', icon: 'mop', btn: `button.${VAC_KEY}_start_only_sweep_a_2_4` },
+  // 该机型没有“单独拖地”动作，改为真实存在的“先扫后拖”
+  { t: '先扫后拖', icon: 'mop', btn: `button.${VAC_KEY}_start_sweep_before_mopping_a_2_50` },
   { t: '扫拖同时', icon: 'both', btn: `button.${VAC_KEY}_start_sweep_mop_a_2_6` }
 ];
 
@@ -129,7 +131,7 @@ const DEMO = {
   [`sensor.${VAC_KEY}_dust_bag_left_time_p_19_2`]: '0',
   [`sensor.${VAC_KEY}_roller_left_time_p_24_2`]: '135',
   [`sensor.${VAC_KEY}_room_information_p_2_16`]:
-    '{"rooms":[{"id":4,"name":"主卧"},{"id":6,"name":"公卫"},{"id":7,"name":"走廊"},{"id":8,"name":"主卫"},{"id":9,"name":"厨房"},{"id":11,"name":"北卧"},{"id":15,"name":"南阳台"},{"id":16,"name":"客厅"},{"id":17,"name":"餐厅"},{"id":18,"name":"北阳台"}],"map_uid":2}',
+    '{"rooms":[{"id":4,"name":"主卧"},{"id":6,"name":"公卫"},{"id":8,"name":"主卫"},{"id":9,"name":"厨房"},{"id":11,"name":"北卧"},{"id":15,"name":"南阳台"},{"id":16,"name":"客厅"},{"id":17,"name":"餐厅"},{"id":18,"name":"北阳台"},{"id":19,"name":"走廊"},{"id":20,"name":"公卫干区"}],"map_uid":2}',
   [`sensor.${VAC_KEY}_map_carpet_info_p_23_3`]:
-    '[{"id":0,"rid":"8","key":6000},{"id":1,"rid":"4","key":6000},{"id":2,"rid":"8","key":6000},{"id":3,"rid":"16","key":6000},{"id":4,"rid":"7","key":6000}]'
+    '[{"id":0,"rid":"8","key":6000},{"id":1,"rid":"4","key":6000},{"id":2,"rid":"8","key":6000},{"id":3,"rid":"16","key":6000},{"id":4,"rid":"20","key":6000},{"id":5,"rid":"20","key":6000}]'
 };

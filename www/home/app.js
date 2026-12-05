@@ -26,8 +26,10 @@
   function getHass() {
     try {
       const el = window.parent.document.querySelector('home-assistant');
-      return (el && el.hass) || null;
-    } catch (e) { return null; }
+      if (el && el.hass) return el.hass;
+    } catch (e) { /* 独立打开或跨域 iframe，继续用本地 hass */ }
+    // 独立打开 /local 页面时，用 wb-hass.js 基于浏览器登录态建立的连接
+    return window.__wbHass || null;
   }
   function stateOf(e) {
     const h = getHass();

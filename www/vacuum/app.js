@@ -39,8 +39,10 @@
   function getHass() {
     try {
       const el = window.parent.document.querySelector('home-assistant');
-      return (el && el.hass) || null;
-    } catch (e) { return null; }
+      if (el && el.hass) return el.hass;
+    } catch (e) { /* 独立打开或跨域 iframe，继续用本地 hass */ }
+    // 独立打开 /local 页面时，用 wb-hass.js 基于浏览器登录态建立的连接
+    return window.__wbHass || null;
   }
   function stateOf(e) {
     const h = getHass();
@@ -517,7 +519,7 @@
       const t = b.getAttribute('data-mode');
       const on = (t === '扫拖同时' && /同步|同时|both/.test(cur || ''))
         || (t === '只扫地' && /仅扫|只扫/.test(cur || ''))
-        || (t === '只拖地' && /仅拖|只拖/.test(cur || ''));
+        || (t === '先扫后拖' && /先扫后拖|仅拖|只拖/.test(cur || ''));
       b.classList.toggle('on', !!on);
       b.innerHTML = svg(MODE_BUTTONS.find(m => m.t === t).icon, 14) + t;
     });
