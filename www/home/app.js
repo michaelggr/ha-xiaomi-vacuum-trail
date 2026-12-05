@@ -149,13 +149,16 @@
   // 异步刷新今日运行时长（统计工作中设备对应的开关/媒体实体）
   function refreshRuntime() {
     if (!window.__wbRuntime || typeof WORK_RULES === 'undefined') return;
-    const ids = [];
+    const specs = [];
     Object.keys(WORK_RULES).forEach(e => {
       const r = WORK_RULES[e];
-      if (r.runtimeOf && ids.indexOf(r.runtimeOf) < 0) ids.push(r.runtimeOf);
+      if (!r.runtimeOf) return;
+      // 音箱等规则可用 runtimeStates 收紧口径（如仅 playing），其余用默认口径
+      const spec = { e: r.runtimeOf, states: r.runtimeStates || null };
+      if (!specs.some(s => s.e === spec.e && String(s.states) === String(spec.states))) specs.push(spec);
     });
-    if (!ids.length) return;
-    window.__wbRuntime.runtimes(ids).then(cache => {
+    if (!specs.length) return;
+    window.__wbRuntime.runtimes(specs).then(cache => {
       const changed = JSON.stringify(cache) !== JSON.stringify(runtimeCache);
       runtimeCache = cache || {};
       if (changed) renderNow(); // 统计完成且值有变化时重绘
