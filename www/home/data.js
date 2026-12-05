@@ -14,10 +14,17 @@ const NAV = [
  * kind 决定状态文案的格式化方式：text 原样 / number 数值+单位 / climate 空调 /
  * onoff 开关 / vacuum 扫地机。view 有值时点击直达对应视图。 */
 const APPLIANCES = [
-  { n: '南阳台洗衣机', icon: 'washer', e: 'sensor.mibx5_cn_2150251760_f83_status_p_2_2', k: '运行状态', kind: 'text' },
+  // 参考图里家电卡下方还有小指标：洗衣机补耗电量，扫地机补电量
+  { n: '南阳台洗衣机', icon: 'washer', e: 'sensor.mibx5_cn_2150251760_f83_status_p_2_2', k: '运行状态', kind: 'text',
+    tags: [{ k: '耗电量', e: 'sensor.mibx5_cn_2150251760_f83_power_consumption_p_2_39', unit: ' kWh', digits: 2 }] },
   { n: '冰箱',         icon: 'fridge', e: 'number.54133572_currentcoldstoragetempc', k: '冷藏实时温度', unit: '°C', kind: 'number' },
   { n: '海信空调',     icon: 'ac',     e: 'climate.hai_xin_kong_diao_climate', k: '空调状态', kind: 'climate' },
-  { n: '扫地机器人',   icon: 'vacuum', e: 'vacuum.xiaomi_cn_1215046992_qv41cn', k: '清扫状态', kind: 'vacuum', view: '/lovelace/vacuum' },
+  { n: '扫地机器人',   icon: 'vacuum', e: 'vacuum.xiaomi_cn_1215046992_qv41cn', k: '清扫状态', kind: 'vacuum', view: '/lovelace/vacuum',
+    tags: [
+      { k: '电量', e: 'sensor.xiaomi_cn_1215046992_qv41cn_battery_level_p_3_1', unit: '%' },
+      // 与扫地机页口径一致：从清扫记录里取最近一次有效面积
+      { k: '最近清扫', type: 'vacArea' }
+    ] },
   { n: '客厅空调',     icon: 'ac',     e: 'climate.xiaomi_cn_2197292474_rrnh00', k: '空调状态', kind: 'climate' },
   { n: '燃气热水器',   icon: 'waterheater', e: 'water_heater.haier_0439cb0c2944_gas_water_heater', k: '热水状态', kind: 'onoff' },
   { n: '电风扇',       icon: 'fan',    e: 'fan.jipin_cn_2033277764_011_s_2_fan', k: '风扇状态', kind: 'onoff' },
@@ -86,6 +93,7 @@ const DEMO = {
   'media_player.zhu_wo_jmgo_o3_0195_2': 'idle',
   'vacuum.xiaomi_cn_1215046992_qv41cn': 'docked',
   'sensor.xiaomi_cn_1215046992_qv41cn_battery_level_p_3_1': '100',
+  'sensor.mibx5_cn_2150251760_f83_power_consumption_p_2_39': '0',
   'sensor.mibx5_cn_2150251760_f83_status_p_2_2': '已关机',
   'event.xiaomi_cn_1193698148_s1_lock_event_e_2_1020': '2026-12-04T09:49:59.875+00:00',
   'number.54133572_currentcoldstoragetempc': '8.8',

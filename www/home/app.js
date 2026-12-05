@@ -166,13 +166,29 @@
     // text：洗衣机/打印机等中文状态直接用原值
     return s;
   }
+  // 参考图里的家电卡底部有小指标；统一从真实实体取值，缺失时显示 —
+  function tagText(t) {
+    if (t.type === 'vacArea') {
+      // 清扫记录 state 有 255 字截断，但前面几条含面积的 label 完整；取最大面积与扫地机页一致
+      const s = stateOf('sensor.xiaomi_cn_1215046992_qv41cn_clean_record_p_10_3') || '';
+      const areas = [...s.matchAll(/"label":"\d+_(\d+)_\d+_\d+_\d+"/g)].map(m => Number(m[1]));
+      const area = Math.max(0, ...areas);
+      return area ? (area / 1000).toFixed(1) + ' m²' : '—';
+    }
+    const v = numOf(t.e);
+    if (v == null) return '—';
+    const digits = t.digits == null ? 0 : t.digits;
+    return v.toFixed(digits) + (t.unit || '');
+  }
   function appCard(a) {
+    const tags = (a.tags || []).map(t => `<span class="tag">${t.k} ${tagText(t)}</span>`).join('');
     return `<div class="app" data-e="${a.e}"${a.view ? ` data-view="${a.view}"` : ''} title="查看 ${a.n}">
       <span class="ch">${svg('chevron')}</span>
       <span class="ico">${svg(a.icon)}</span>
       <div class="nm">${a.n}</div>
       <div class="k">${a.k}</div>
       <div class="v">${appValue(a)}</div>
+      ${tags ? `<div class="tags">${tags}</div>` : ''}
     </div>`;
   }
   function renderApps() {
