@@ -1,0 +1,116 @@
+/* =============================================================
+ * 全部设备页逻辑：分类筛选 + 状态展示 + 点击跳详情/视图
+ * ============================================================= */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+
+  const ICON = {
+    washer: '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="8" cy="6.5" r="1"/>',
+    fridge: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 10h12"/><path d="M9 6v2M9 13v3"/>',
+    ac: '<rect x="3" y="5" width="18" height="7" rx="2"/><path d="M6 16c0 1.5 2 1.5 2 3M11 16c0 1.5 2 1.5 2 3M16 16c0 1.5 2 1.5 2 3"/>',
+    waterheater: '<rect x="6" y="3" width="12" height="18" rx="5"/><path d="M9 8h6"/><path d="M12 12v5"/>',
+    fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 2-6 4-6s2 4-1 5M14 12c4 0 6 2 6 4s-4 2-5-1M12 14c0 4-2 6-4 6s-2-4 1-5M10 12c-4 0-6-2-6-4s4-2 5 1"/>',
+    printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 17v4h10v-4"/>',
+    speaker: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="15" r="3.5"/><circle cx="12" cy="7" r="1.2"/>',
+    bath: '<path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M7 12V6a2 2 0 0 1 4 0"/>',
+    computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    vacuum: '<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="2.2"/><path d="M9 6.2V4"/>',
+    tv: '<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/>',
+    bulb: '<circle cx="12" cy="9" r="5"/><path d="M9.6 13.6 9 17.2h6l-.6-3.6"/><path d="M10.2 20h3.6"/>',
+    curtain: '<path d="M4 3h16"/><path d="M6 3c0 8-2 12-3 18M18 3c0 8 2 12 3 18"/><path d="M10 3c0 8-1 13-2 18M14 3c0 8 1 13 2 18"/>',
+    valve: '<circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>',
+    camera: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8 6l1-2h6l1 2"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>'
+  };
+  function svg(name) {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[name] || ICON.computer}</svg>`;
+  }
+  function getHass() {
+    try {
+      const el = window.parent.document.querySelector('home-assistant');
+      if (el && el.hass) return el.hass;
+    } catch (e) { /* 独立打开 */ }
+    return window.__wbHass || null;
+  }
+  function stateOf(e) {
+    const h = getHass();
+    if (h && h.states[e]) return h.states[e].state;
+    return DEMO_DEVICES[e];
+  }
+  function numOf(e) {
+    const v = parseFloat(stateOf(e));
+    return isFinite(v) ? v : null;
+  }
+
+  const STATE_TEXT = {
+    on: '运行中', off: '已关闭', idle: '待机', paused: '已暂停', playing: '播放中',
+    docked: '充电中', cleaning: '清扫中', returning: '回充中',
+    gas: '燃气加热中', heat: '制热中', cool: '制冷中', dry: '除湿中', fan_only: '送风中',
+    open: '已打开', closed: '已关闭', opening: '开启中', closing: '关闭中',
+    streaming: '画面正常', unknown: '未知', unavailable: '不可用',
+    offline: '离线', online: '在线'
+  };
+  function valueOf(d) {
+    const s = stateOf(d.e);
+    if (s == null || s === 'unavailable' || s === 'unknown') return '—';
+    if (d.kind === 'number') {
+      const v = numOf(d.e);
+      return v == null ? '—' : (Number.isInteger(v) ? v : v.toFixed(1)) + (d.unit || '');
+    }
+    if (d.kind === 'text' && s.indexOf('T') > 0) {
+      // 事件时间：显示时分
+      const dt = new Date(s);
+      if (!isNaN(dt)) return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    }
+    return STATE_TEXT[s] || s;
+  }
+  function isOn(d) {
+    const s = stateOf(d.e);
+    return ['on', 'playing', 'cleaning', 'open', 'streaming', 'gas', 'heat', 'cool'].indexOf(s) >= 0;
+  }
+
+  let activeCat = '全部';
+
+  function renderChips() {
+    $('#chips').innerHTML = DEVICE_CATS.map(c =>
+      `<button class="chip${c === activeCat ? ' on' : ''}" data-cat="${c}">${c}</button>`).join('');
+  }
+  function renderGroups() {
+    const groups = DEVICE_GROUPS.filter(g => activeCat === '全部' || g.cat === activeCat);
+    const total = DEVICE_GROUPS.reduce((n, g) => n + g.items.length, 0);
+    $('#count').textContent = total + ' 个设备';
+    $('#groups').innerHTML = groups.map(g => {
+      const cards = g.items.map(d =>
+        `<div class="dcard${isOn(d) ? ' on' : ''}" data-e="${d.e}"${d.view ? ` data-view="${d.view}"` : ''} title="查看 ${d.n}">
+          <span class="ch">${svg('chevron')}</span>
+          <span class="ico">${svg(d.icon)}</span>
+          <div class="nm">${d.n}</div>
+          <div class="k">${d.k}</div>
+          <div class="v">${valueOf(d)}</div>
+        </div>`).join('');
+      return `<section class="group"><h2>${g.title}<em>${g.items.length} 个</em></h2><div class="devs">${cards}</div></section>`;
+    }).join('');
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('#back')) {
+      e.preventDefault();
+      if (window.__wbUI) window.__wbUI.go('/lovelace/home');
+      else location.href = '/lovelace/home';
+      return;
+    }
+    const chip = e.target.closest('.chip[data-cat]');
+    if (chip) { activeCat = chip.getAttribute('data-cat'); renderChips(); renderGroups(); return; }
+    const card = e.target.closest('.dcard[data-e]');
+    if (card && window.__wbUI) {
+      const view = card.getAttribute('data-view');
+      if (view) window.__wbUI.go(view);
+      else window.__wbUI.openInfo(card.getAttribute('data-e'));
+    }
+  });
+
+  renderChips();
+  renderGroups();
+  setInterval(renderGroups, 4000);
+})();

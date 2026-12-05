@@ -15,6 +15,14 @@
     vacuum: '<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="2.2"/><path d="M9 6.2V4"/>',
     doorcam: '<path d="M5 21V4a1 1 0 0 1 1-1h9l1 18"/><circle cx="11.5" cy="9.5" r="1.6"/><path d="M14.5 5h4v6h-4z"/>',
     washer: '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="8" cy="6.5" r="1"/>',
+    fridge: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 10h12"/><path d="M9 6v2M9 13v3"/>',
+    ac: '<rect x="3" y="5" width="18" height="7" rx="2"/><path d="M6 16c0 1.5 2 1.5 2 3M11 16c0 1.5 2 1.5 2 3M16 16c0 1.5 2 1.5 2 3"/>',
+    waterheater: '<rect x="6" y="3" width="12" height="18" rx="5"/><path d="M9 8h6"/><path d="M12 12v5"/>',
+    fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 2-6 4-6s2 4-1 5M14 12c4 0 6 2 6 4s-4 2-5-1M12 14c0 4-2 6-4 6s-2-4 1-5M10 12c-4 0-6-2-6-4s4-2 5 1"/>',
+    printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 17v4h10v-4"/><path d="M7 13h.01"/>',
+    speaker: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="15" r="3.5"/><circle cx="12" cy="7" r="1.2"/>',
+    bath: '<path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M7 12V6a2 2 0 0 1 4 0"/><path d="M6 19l-1 2M18 19l1 2"/>',
+    computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>'
   };
@@ -137,29 +145,37 @@
     const hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
     return sameDay ? hh : `${t.getMonth() + 1}/${t.getDate()} ${hh}`;
   }
+  // 家电状态文案：按设备类型映射，避免把英文 state 直接显示给用户
+  const STATE_TEXT = {
+    on: '运行中', off: '已关闭', idle: '待机', paused: '已暂停', playing: '播放中',
+    docked: '充电中', cleaning: '清扫中', returning: '回充中',
+    gas: '燃气加热中', heat: '制热中', cool: '制冷中', dry: '除湿中', fan_only: '送风中',
+    online: '在线', offline: '离线', unknown: '未知', unavailable: '不可用'
+  };
+  function appValue(a) {
+    const s = stateOf(a.e);
+    if (s == null || s === 'unavailable' || s === 'unknown') return '—';
+    if (a.kind === 'number') {
+      const v = numOf(a.e);
+      return v == null ? '—' : (Number.isInteger(v) ? v : v.toFixed(1)) + (a.unit || '');
+    }
+    if (a.kind === 'climate' || a.kind === 'onoff') return STATE_TEXT[s] || s;
+    if (a.kind === 'media') return STATE_TEXT[s] || s;
+    if (a.kind === 'vacuum') return STATE_TEXT[s] || s;
+    // text：洗衣机/打印机等中文状态直接用原值
+    return s;
+  }
+  function appCard(a) {
+    return `<div class="app" data-e="${a.e}"${a.view ? ` data-view="${a.view}"` : ''} title="查看 ${a.n}">
+      <span class="ch">${svg('chevron')}</span>
+      <span class="ico">${svg(a.icon)}</span>
+      <div class="nm">${a.n}</div>
+      <div class="k">${a.k}</div>
+      <div class="v">${appValue(a)}</div>
+    </div>`;
+  }
   function renderApps() {
-    $('#appGrid').innerHTML = APPS.map(a => {
-      let val = '—';
-      const s = stateOf(a.e);
-      if (a.kind === 'number') {
-        const v = numOf(a.e);
-        val = v == null ? '—' : Math.round(v) + (a.unit || '');
-      } else if (a.kind === 'time') {
-        val = relTime(s);
-      } else if (a.kind === 'media') {
-        val = ({ on: '播放中', playing: '播放中', idle: '待机', paused: '已暂停', off: '已关机' })[s] || s || '—';
-      } else {
-        val = s || '—';
-      }
-      return `<div class="app" data-e="${a.e}"${a.view ? ` data-view="${a.view}"` : ''} title="查看 ${a.n}">
-        <span class="ch">${svg('chevron')}</span>
-        <span class="ico">${svg(a.icon)}</span>
-        <div class="nm">${a.n}</div>
-        <div class="k">${a.k}</div>
-        <div class="v">${val}</div>
-        ${a.tags ? `<div class="tags">${a.tags.map(t => `<a class="tag" href="${t.href}" target="_top" style="text-decoration:none">${t.t}</a>`).join('')}</div>` : ''}
-      </div>`;
-    }).join('');
+    $('#appGrid').innerHTML = APPS.map(appCard).join('');
   }
 
   /* ---------------- 交互 ---------------- */
@@ -219,14 +235,18 @@
       return;
     }
   });
-  // 全部灯光：切换全屋灯组（真实实体）
+  // 全部灯光 / 全部设备：跳转到独立控制页（跳出 iframe）
   $('#allLights').addEventListener('click', e => {
     e.preventDefault();
-    call('light', 'toggle', { entity_id: 'light.mijia_cn_group_2111912980119552000_group3_s_2_light' });
-    if (window.__wbUI) window.__wbUI.toast('已切换全屋灯光');
-    setTimeout(sync, 400);
+    if (window.__wbUI) window.__wbUI.go('/lovelace/all-lights');
+    else location.href = '/lovelace/all-lights';
   });
-  // 展开全部：把设备清单渲染成更多卡片，再点收起
+  $('#allDevices').addEventListener('click', e => {
+    e.preventDefault();
+    if (window.__wbUI) window.__wbUI.go('/lovelace/all-devices');
+    else location.href = '/lovelace/all-devices';
+  });
+  // 展开全部：显示家电主清单里除常用 4 个外的其余家电，再点收起
   let appsExpanded = false;
   $('#allApps').addEventListener('click', e => {
     e.preventDefault();
@@ -236,16 +256,13 @@
     const extra = $('#appGridExtra');
     if (extra) extra.remove();
     if (appsExpanded) {
+      const rest = APPLIANCES.slice(APPS.length);
       const box = document.createElement('div');
       box.id = 'appGridExtra';
       box.className = 'apps';
       box.style.marginTop = '10px';
-      box.innerHTML = ALL_APPS.map(a => `<div class="app" data-e="${a.e}"${a.view ? ` data-view="${a.view}"` : ''}>
-        <span class="ch">${svg('chevron')}</span>
-        <span class="ico">${svg(a.icon)}</span>
-        <div class="nm">${a.n}</div><div class="k">${a.k}</div>
-        <div class="v">${(stateOf(a.e) || '—').slice(0, 24)}</div></div>`).join('');
-      link.parentNode.parentNode.insertBefore(box, $('#appGrid').nextSibling);
+      box.innerHTML = rest.map(appCard).join('');
+      $('#appGrid').parentNode.insertBefore(box, $('#appGrid').nextSibling);
     }
   });
 

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>全部灯光</title>
+<link rel="stylesheet" href="controls.css?v=1" />
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="#" id="back" title="返回首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="tt"><h1>全部灯光</h1><div class="sub">按房间分组 · 点击开关、拖动调亮度</div></div>
+    <div class="count" id="count">— 盏亮着</div>
+  </div>
+
+  <div class="master" id="master">
+    <div class="mi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M9.6 13.6 9 17.2h6l-.6-3.6"/><path d="M10.2 20h3.6"/></svg>
+    </div>
+    <div class="mt"><b>全屋灯光</b><span id="masterSub">一键控制所有照明灯</span></div>
+    <div class="acts"><button data-act="off">全部关闭</button><button class="primary" data-act="on">全部开启</button></div>
+  </div>
+
+  <div id="groups"></div>
+</div>
+
+<script src="wb-hass.js?v=2"></script>
+<script src="wb-ui.js?v=1"></script>
+<script src="lights-data.js?v=1"></script>
+<script src="lights.js?v=1"></script>
+</body>
+</html>
