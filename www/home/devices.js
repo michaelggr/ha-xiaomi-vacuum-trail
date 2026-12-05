@@ -100,15 +100,8 @@
   function renderGroups() {
     let groups;
     if (activeCat === '工作中') {
-      // 与首页「家中此刻」完全同口径：只看家电/影音范围内正在运转的设备
-      const scope = window.__wbWorkScope || [];
-      const items = [];
-      DEVICE_GROUPS.forEach(g => {
-        if (scope.indexOf(g.cat) < 0) return;
-        g.items.forEach(d => {
-          if (window.__wbIsWorking && window.__wbIsWorking(stateOf(d.e), d.kind)) items.push(d);
-        });
-      });
+      // 与首页「家中此刻」完全同口径（复用共享模块，规则见 work-rules.js）
+      const items = window.__wbWorkingDevices ? window.__wbWorkingDevices(stateOf) : [];
       groups = items.length ? [{ cat: '工作中', title: '正在工作中', items: items }] : [];
     } else {
       groups = DEVICE_GROUPS.filter(g => activeCat === '全部' || g.cat === activeCat);

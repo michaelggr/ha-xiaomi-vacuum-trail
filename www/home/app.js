@@ -126,18 +126,40 @@
   }
 
   /* ---------------- 家中此刻：只显示正在工作中的设备 ---------------- */
-  // 从设备页同一份清单里，按类别范围 + 共享"工作中"口径筛出运行中的设备
+  // 复用共享模块的筛选（规则见 work-rules.js：功率阈值/火焰/开关/状态）
   function workingDevices() {
-    if (typeof DEVICE_GROUPS === 'undefined' || !window.__wbIsWorking) return [];
-    const scope = window.__wbWorkScope || [];
-    const list = [];
-    DEVICE_GROUPS.forEach(g => {
-      if (scope.indexOf(g.cat) < 0) return;
-      g.items.forEach(d => {
-        if (window.__wbIsWorking(stateOf(d.e), d.kind)) list.push(d);
-      });
+    if (!window.__wbWorkingDevices) return [];
+    return window.__wbWorkingDevices(stateOf);
+  }
+  // 指标数值格式化：保留配置的小数位，去掉多余的 0
+  function fmtMetric(m) {
+    const v = parseFloat(m.v);
+    if (!isFinite(v)) return '—';
+    const digits = m.digits == null ? 0 : m.digits;
+    return v.toFixed(digits).replace(/\.0+$/, '') + (m.unit || '');
+  }
+  // 今日运行时长缓存（由 wb-runtime.js 用 history 统计）
+  let runtimeCache = {};
+  // 卡片副标题：优先展示运行时长/功率/水温等指标，否则退回状态文案
+  function nowSubText(d) {
+    const metrics = window.__wbMetricsOf ? window.__wbMetricsOf(d, stateOf, runtimeCache) : [];
+    const parts = metrics.map(m => m.k + ' ' + fmtMetric(m));
+    return parts.length ? parts.join(' · ') : appValue(d);
+  }
+  // 异步刷新今日运行时长（统计工作中设备对应的开关/媒体实体）
+  function refreshRuntime() {
+    if (!window.__wbRuntime || typeof WORK_RULES === 'undefined') return;
+    const ids = [];
+    Object.keys(WORK_RULES).forEach(e => {
+      const r = WORK_RULES[e];
+      if (r.runtimeOf && ids.indexOf(r.runtimeOf) < 0) ids.push(r.runtimeOf);
     });
-    return list;
+    if (!ids.length) return;
+    window.__wbRuntime.runtimes(ids).then(cache => {
+      const changed = JSON.stringify(cache) !== JSON.stringify(runtimeCache);
+      runtimeCache = cache || {};
+      if (changed) renderNow(); // 统计完成且值有变化时重绘
+    }).catch(() => { });
   }
   function renderNow() {
     const list = workingDevices();
@@ -151,7 +173,7 @@
     $('#now').innerHTML = list.map(d => {
       return `<div class="row" data-e="${d.e}" title="查看 ${d.n} 详情">
         <span class="ico">${svg(d.icon)}</span>
-        <span class="txt"><div class="t1">${d.n}</div><div class="t2">${appValue(d)}</div></span>
+        <span class="txt"><div class="t1">${d.n}</div><div class="t2">${nowSubText(d)}</div></span>
         <span class="ch">${svg('chevron')}</span>
       </div>`;
     }).join('');
@@ -316,6 +338,9 @@
   renderNav();
   sync();
   setInterval(sync, 2000);
+  // 今日运行时长：首次 + 每 30 秒异步刷新（内部有当天缓存）
+  refreshRuntime();
+  setInterval(refreshRuntime, 30000);
 
   // 通知父窗口自己的内容高度，卡片据此设置 iframe 高度
   function reportHeight() {

@@ -22,7 +22,8 @@ const DEVICE_GROUPS = [
     { n: '公卫浴霸', icon: 'bath', e: 'switch.giot_cn_2007888923_v1ibhw_heating_p_4_6', k: '取暖状态', kind: 'onoff' },
     { n: '电风扇', icon: 'fan', e: 'fan.jipin_cn_2033277764_011_s_2_fan', k: '风扇状态', kind: 'onoff' },
     { n: '取暖器', icon: 'heater', e: 'switch.giot_cn_1162898415_v8icm_on_p_2_1', k: '电源状态', kind: 'onoff' },
-    { n: '新风系统', icon: 'fan', e: 'fan.za1_b0f8932cb0ca', k: '运行状态', kind: 'onoff' }
+    { n: '新风系统', icon: 'fan', e: 'fan.za1_b0f8932cb0ca', k: '运行状态', kind: 'onoff' },
+    { n: '鱼缸水泵', icon: 'pump', e: 'switch.wiing_cn_1169941567_v7icm_on_p_2_1', k: '电源状态', kind: 'onoff' }
   ]},
   // ---------- 家电：厨房电器 ----------
   { cat: '家电', title: '厨房电器', items: [
@@ -43,7 +44,8 @@ const DEVICE_GROUPS = [
     { n: '3D 打印机', icon: 'printer', e: 'sensor.a1mini_0300aa5a1600497_print_status', k: '打印状态', kind: 'text', view: '/lovelace/printer-room' },
     { n: '客厅电脑', icon: 'computer', e: 'switch.ke_ting_dian_nao', k: '电源状态', kind: 'onoff' },
     { n: '主卧投影', icon: 'tv', e: 'media_player.zhu_wo_jmgo_o3_0195_2', k: '播放状态', kind: 'media' },
-    { n: '卧室电视', icon: 'tv', e: 'switch.jmgo_cn_2247704267_t910co_mute_p_4_2', k: '电源状态', kind: 'onoff' },
+    // 卧室电视：原用的 _mute 是静音开关（on=已静音，非开机），改用投影 media_player 的真实电源态
+    { n: '卧室电视', icon: 'tv', e: 'media_player.zhu_wo_jmgo_o3_0195_3', k: '播放状态', kind: 'media' },
     { n: '主卧音箱', icon: 'speaker', e: 'media_player.xiaomi_cn_338143536_lx5a', k: '播放状态', kind: 'media' },
     { n: '次卧音箱', icon: 'speaker', e: 'media_player.xiaomi_cn_419384462_lx5a', k: '播放状态', kind: 'media' },
     { n: '北卧家庭屏', icon: 'speaker', e: 'media_player.xiaomi_cn_865973730_x4b', k: '播放状态', kind: 'media' },
@@ -114,7 +116,7 @@ const DEVICE_GROUPS = [
     { n: '厨房左1插座', icon: 'outlet', e: 'switch.yutai_cn_1207444162_fsov8m_on_p_2_1', k: '电源状态', kind: 'onoff' },
     { n: '厨房左2插座', icon: 'outlet', e: 'switch.yutai_cn_1207443973_fsov8m_on_p_2_1', k: '电源状态', kind: 'onoff' },
     { n: '厨房左3插座', icon: 'outlet', e: 'switch.yutai_cn_1207440211_fsov8m_on_p_2_1', k: '电源状态', kind: 'onoff' },
-    { n: '鱼缸水泵', icon: 'pump', e: 'switch.wiing_cn_1169941567_v7icm_on_p_2_1', k: '电源状态', kind: 'onoff' },
+    // 鱼缸水泵已移到「环境电器」分类
     { n: '灭蚊灯', icon: 'mosquito', e: 'switch.lemesh_cn_1187428415_sw0a04_on_p_2_1', k: '电源状态', kind: 'onoff' },
     { n: '门口通风扇', icon: 'fan', e: 'switch.lemesh_cn_1187202931_sw0a04_on_p_2_1', k: '电源状态', kind: 'onoff' },
     { n: '小黑奴排气扇', icon: 'fan', e: 'switch.yutai_cn_1188285576_fsov7m_on_p_2_1', k: '电源状态', kind: 'onoff' }
@@ -218,6 +220,11 @@ const DEMO_DEVICES = {
   'vacuum.xiaomi_cn_1215046992_qv41cn': 'docked',
   'sensor.a1mini_0300aa5a1600497_print_status': 'offline',
   'water_heater.haier_0439cb0c2944_gas_water_heater': 'gas',
+  // 燃气热水器：gas 只是模式，火焰 off = 未点火，不算工作；出水温/燃烧时长供卡片展示
+  'binary_sensor.ran_qi_re_shui_qi_huo_yan_you_wu': 'off',
+  'sensor.ran_qi_re_shui_qi_chu_shui_wen_du': '22.0',
+  'sensor.ran_qi_re_shui_qi_ben_ci_yong_hu_yong_shui_ran_shao_shi_jian': '0',
+  'sensor.ran_qi_re_shui_qi_lei_ji_gong_zuo_shi_jian': '145',
   'climate.hai_xin_kong_diao_climate': 'off',
   'climate.xiaomi_cn_2197292474_rrnh00': 'off',
   'climate.bei_wo_xin_feng_kong_diao': 'off',
@@ -234,7 +241,24 @@ const DEMO_DEVICES = {
   'switch.yutai_cn_1207443937_fsov8m_on_p_2_1': 'off',
   'switch.yutai_cn_1207441186_fsov8m_on_p_2_1': 'on',
   'switch.ke_ting_dian_nao': 'on',
+  // 实时功率：通电待机（0~2W）不算工作，达到阈值才算
+  'sensor.yutai_cn_1207440199_fsov8m_electric_power_p_4_2': '0',
+  'sensor.yutai_cn_1207443937_fsov8m_electric_power_p_4_2': '0',
+  'sensor.yutai_cn_1207441186_fsov8m_electric_power_p_4_2': '0',
+  'sensor.giot_cn_1162942256_v8icm_electric_power_p_4_2': '141',
+  'sensor.yutai_cn_1207439820_fsov8m_electric_power_p_4_2': '0',
+  'sensor.yutai_cn_1207439898_fsov8m_electric_power_p_4_2': '2',
+  'sensor.giot_cn_1162898415_v8icm_electric_power_p_4_2': '83',
+  // 运行时长/耗电
+  'sensor.hai_xin_kong_diao_today_s_runtime': '0',
+  'sensor.hai_xin_kong_diao_today_s_energy': '0',
+  'sensor.xiaomi_cn_2197292474_rrnh00_running_duration_p_9_5': '74.5',
+  'sensor.bei_wo_xin_feng_kong_diao_today_s_runtime': '0',
+  'sensor.a1mini_a1mini_zong_da_yin_shi_chang': '28.8',
+  // 鱼缸水泵（无功率传感器，开即工作）
+  'switch.wiing_cn_1169941567_v7icm_on_p_2_1': 'off',
   'media_player.zhu_wo_jmgo_o3_0195_2': 'idle',
+  'media_player.zhu_wo_jmgo_o3_0195_3': 'idle',
   'switch.jmgo_cn_2247704267_t910co_mute_p_4_2': 'on',
   'media_player.xiaomi_cn_338143536_lx5a': 'paused',
   'media_player.xiaomi_cn_419384462_lx5a': 'paused',
