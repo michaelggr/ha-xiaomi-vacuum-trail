@@ -2,6 +2,10 @@
 custom_components/xiaomi_vacuum_trail/_vac/
 custom_components/xiaomi_vacuum_trail/map_cache.bin
 
+# 含个人户型信息，不随仓库分发
+www/vacuum/map-bg.png
+www/floorplan/preview.png
+
 # Python / 编辑器
 __pycache__/
 *.py[cod]

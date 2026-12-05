@@ -192,9 +192,19 @@
           const metaRoom = MAP_ROOMS.find(r => r.name === room.name) || {};
           const bits = [];
           if (metaRoom.mat) bits.push(metaRoom.mat);
-          const carpetCount = (liveMap.carpets || []).length;
-          if (carpetCount) bits.push('全屋地毯 ' + carpetCount + ' 处');
+          const carpets = liveMap.carpetsForRoom(room);
+          bits.push(carpets.length ? `本房间地毯 ${carpets.length} 处` : '无地毯');
           showMapTip(room.name, bits.join(' · '));
+        };
+        // 实时位置落到右侧卡片：显示实际房间和设备坐标，而不是固定的“充电座”
+        liveMap.onPosition = (pos, room) => {
+          if (!pos) return;
+          const el = document.getElementById('roomNow');
+          const pile = liveMap.meta && liveMap.meta.pile;
+          const atDock = pile && Math.hypot(pos.x - pile[0], pos.y - pile[1]) < 250;
+          if (el) el.textContent = atDock ? DOCK.name : (room ? room.name : '地图内');
+          const coord = document.getElementById('coordNow');
+          if (coord) coord.textContent = `坐标 ${Math.round(pos.x)}, ${Math.round(pos.y)} · 朝向 ${Math.round(Number(pos.yaw || 0) / 10) % 360}°`;
         };
         liveMap.init().then(ok => {
           if (!ok) return;               // 取不到则退回抓屏底图
@@ -204,7 +214,7 @@
           window.__wbLiveMap = liveMap;  // 供 renderRobot 判断是否跳过 SVG 机器人
           // 真实地图地毯数（来自解密地图的多边形，比户型推算更准）
           const rugEl = document.getElementById('rugCount');
-          if (rugEl && liveMap.carpets.length) rugEl.textContent = liveMap.carpets.length;
+          if (rugEl) rugEl.textContent = liveMap.carpets.length;
           // 画布尺寸随容器变化，重绘以保证清晰度与正确缩放
           const ro = new ResizeObserver(() => liveMap.draw());
           ro.observe(document.getElementById('mapwrap'));
@@ -445,8 +455,9 @@
       </g>`;
     }
     layer.innerHTML = g;
+    // 真实地图模式下地毯数来自解密多边形，别用示意图的房间推算覆盖它
     const el = document.getElementById('rugCount');
-    if (el) el.textContent = n;
+    if (el && !window.__wbLiveMap) el.textContent = n;
   }
 
   /* ---------------- 右侧信息 ---------------- */
@@ -479,7 +490,10 @@
     $('#sideState').textContent = st === 'cleaning' ? '清扫中' : '全部';
     $('#statArea').textContent = fmtArea();
     $('#statTime').textContent = fmtLast();
-    $('#roomNow').textContent = st === 'docked' ? DOCK.name : '清扫中';
+    // 真实地图已拿到实时坐标时，房间名交给 onPosition 更新，避免被状态刷新覆盖
+    if (!window.__wbLiveMap || !window.__wbLiveMap.position) {
+      $('#roomNow').textContent = st === 'docked' ? DOCK.name : '清扫中';
+    }
     $('#actPlay').innerHTML = (st === 'cleaning' ? svg('pause') : svg('play')) + '<span>' + (st === 'cleaning' ? '暂停' : '启动') + '</span>';
     $('#actDock').innerHTML = svg('dock') + '<span>回充</span>';
     $('#actWash').innerHTML = svg('wash') + '<span>洗拖布</span>';

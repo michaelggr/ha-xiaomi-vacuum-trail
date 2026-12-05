@@ -100,15 +100,27 @@ ws.onmessage = (e) => {
 
 ## 配套前端
 
-本集成只负责后端数据。配套 Lovelace 页面在仓库的 `www/` 目录：
+本集成只负责后端数据；仓库 `www/` 目录里带了三套配套整页：
 
-1. 把 `www/vacuum/` 整个复制到 HA 的 `config/www/vacuum/`。
+| 目录 | 页面 | 依赖 |
+|------|------|------|
+| `www/home/` | 仿米家首页：环境条、灯光、家的空间、家中此刻、家电 | HA 实体 |
+| `www/floorplan/` | 仿 3D 户型：等轴测剖切、房间暖光/地毯、底部房间条、扫地机实时位置 | three.js（已内置） |
+| `www/vacuum/` | 扫地机：真实栅格地图、房间名/材质、地毯、轨迹、机器人朝向 | 本集成 WebSocket |
+
+安装方式：
+
+1. 把对应目录整个复制到 HA 的 `config/www/` 下（如 `config/www/vacuum/`）。
 2. 换设备时改 `data.js` 顶部的 `VAC_KEY`（米家集成生成的实体 ID 中段，形如 `xiaomi_cn_<did>_<model>`）。
 3. 参考 `docs/lovelace-example.yaml` 添加视图（依赖自定义卡片 `custom:wb-frame`）。
+4. 静态资源改完后要把 iframe URL 的 `?v=` 递增，避免 HA Service Worker 缓存旧文件。
 
-页面优先用 WebSocket 拉本集成的解密栅格地图实时渲染（含机器人与轨迹）；
-取不到时降级到 `MAP_ROOMS` 定义的房间色块示意图。
-如需米家 App 截图作为静态底图，自行放一张 `www/vacuum/map-bg.png` 即可（该文件含个人户型，未随仓库分发）。
+扫地机页优先用 WebSocket 拉本集成的解密栅格地图实时渲染（含机器人、朝向、轨迹和地毯多边形）；
+取不到时降级到 `MAP_ROOMS` 房间色块示意图。3D 户型页也复用 `/extras` 的房间/地毯数据，
+并用充电座位置校准地图坐标，把机器人和轨迹叠到同一套户型坐标系里。
+次卧未建图会在 3D 标签、底部房间条和扫地机页图例中明确标注。
+
+含个人户型信息的 `www/vacuum/map-bg.png` 与 `www/floorplan/preview.png` 不随仓库分发。
 
 ## 兼容性
 

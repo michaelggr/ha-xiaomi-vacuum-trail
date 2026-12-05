@@ -30,6 +30,17 @@
     } catch (e) { return null; }
   }
 
+  // 射线法：判断设备坐标点是否落在地毯多边形里
+  function pointInPolygon(x, y, poly) {
+    if (!Array.isArray(poly) || poly.length < 6) return false;
+    let inside = false;
+    for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
+      const xi = poly[i], yi = poly[i + 1], xj = poly[j], yj = poly[j + 1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
   async function zlibInflate(base64) {
     // base64 -> Uint8Array -> DecompressionStream('deflate')（zlib 包装）
     const bin = atob(base64);
@@ -63,6 +74,7 @@
       this.panY = 0;
       this.selectedRoom = null;
       this.onRoomClick = null;        // 外部可注入：点击房间回调 (room)=>void
+      this.onPosition = null;         // 外部可注入：实时位置回调 (pos, room)=>void
       this._bindInteractions();
     }
 
@@ -111,6 +123,10 @@
         // 轨迹累积：后端给的是本次清扫快照，前端按坐标去重合并成全程轨迹
         this._mergeTrail(pts);
         this.position = r.position || null;
+        if (this.onPosition) {
+          const room = this.position ? this.roomAt(this.position.x, this.position.y) : null;
+          this.onPosition(this.position, room);
+        }
         this.draw();
       } catch (e) { /* 忽略瞬时失败 */ }
     }
@@ -132,6 +148,24 @@
     clearTrail() { this.trail = []; this.draw(); }
 
     toPixelXY(x, y) { return toPixel(x, y, this.meta); }
+
+    // 某个房间内的地毯（用房间标签点做命中判断）
+    carpetsForRoom(room) {
+      if (!room || !Array.isArray(room.name_pos)) return [];
+      return this.carpets.filter(c => pointInPolygon(room.name_pos[0], room.name_pos[1], c.p));
+    }
+
+    // 机器人当前所在房间：找不到分区时返回 null
+    roomAt(x, y) {
+      let best = null, bestD = Infinity;
+      for (const room of this.rooms) {
+        if (!room.name_pos) continue;
+        const d = Math.hypot(x - room.name_pos[0], y - room.name_pos[1]);
+        if (d < bestD) { bestD = d; best = room; }
+      }
+      // name_pos 是标签位置，不是严格边界；超过 4.5m 就认为不在任何已建图房间
+      return best && bestD < 4500 ? best : null;
+    }
 
     // 设备坐标点 -> 画布像素（含缩放/平移）
     toCanvas(x, y) {

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>首页</title>
+<style>
+  :root {
+    --page: transparent;
+    --card: #ffffff;
+    --text: #1b1b1e;
+    --sub: #9b9ba1;
+    --line: #f0f0f3;
+    --accent: #ff9f0a;
+    --accent-deep: #e88300;
+    --soft: #fff3e2;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(20,20,25,.04), 0 6px 20px rgba(20,20,25,.05);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; background: var(--page); color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { padding: 6px 8px 26px; max-width: 1560px; margin: 0 auto; }
+
+  /* ============ 顶部导航 ============ */
+  .nav {
+    display: inline-flex; gap: 2px; padding: 4px; border-radius: 14px;
+    background: #f1f1f3; margin: 2px 0 12px;
+  }
+  .nav a {
+    display: flex; align-items: center; gap: 6px; padding: 7px 15px; border-radius: 11px;
+    font-size: 13.5px; color: #6d6d73; text-decoration: none; font-weight: 500;
+  }
+  .nav a.on { background: #fff; color: #1b1b1e; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+  .nav svg { width: 15px; height: 15px; }
+
+  /* ============ 环境条 ============ */
+  .envbar {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 0; padding: 12px 16px; margin-bottom: 16px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .envbar::-webkit-scrollbar { display: none; }
+  .envbar .aq {
+    display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #2f2f33;
+    padding-right: 16px; margin-right: 4px; border-right: 1px solid var(--line); white-space: nowrap;
+  }
+  .envbar .aq i { width: 15px; height: 15px; border-radius: 50%; background: #e6f6ea; display: grid; place-items: center; }
+  .envbar .aq i::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #38c26a; }
+  .envbar .item {
+    display: flex; align-items: baseline; gap: 5px; padding: 0 16px;
+    border-right: 1px solid var(--line); white-space: nowrap;
+  }
+  .envbar .item:last-of-type { border-right: 0; }
+  .envbar .k { font-size: 11.5px; color: var(--sub); }
+  .envbar .v { font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+  .envbar .v small { font-size: 11px; color: #6f6f75; font-weight: 500; margin-left: 1px; }
+  .envbar .deco { margin-left: auto; display: flex; gap: 8px; color: #d7d7dc; }
+  .envbar .deco svg { width: 20px; height: 20px; }
+
+  /* ============ 主网格 ============ */
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+
+  .sect-head { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 0; }
+  .sect-head h2 { margin: 0; font-size: 18.5px; font-weight: 700; letter-spacing: -.3px; }
+  .sect-head h2 .sub { font-size: 11.5px; color: var(--sub); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+  .sect-head a { font-size: 12px; color: var(--sub); text-decoration: none; display: flex; align-items: center; gap: 2px; }
+  .sect-head a:hover { color: var(--accent-deep); }
+
+  /* 灯光卡片 */
+  .lights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lcard {
+    background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
+    padding: 12px 13px 11px; position: relative; cursor: pointer; transition: transform .15s ease;
+    border: 1px solid transparent; min-height: 96px;
+  }
+  .lcard:hover { transform: translateY(-1px); }
+  .lcard.on { border-color: #ffe2bd; background: linear-gradient(170deg, #fff8ec 0%, #ffffff 55%); }
+  .lcard .top { display: flex; align-items: center; gap: 8px; }
+  .lcard .ico { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: #f5f5f7; color: #8a8a90; }
+  .lcard.on .ico { background: var(--soft); color: var(--accent-deep); }
+  .lcard .ico svg { width: 15px; height: 15px; }
+  .lcard .nm { font-size: 13.5px; font-weight: 600; }
+  .lcard .st { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+  .lcard .pw {
+    position: absolute; right: 11px; top: 11px; width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid #ececef; background: #fff; color: #b6b6bc; display: grid; place-items: center; cursor: pointer;
+  }
+  .lcard .pw svg { width: 13px; height: 13px; }
+  .lcard.on .pw { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .lcard .bar { margin-top: 10px; height: 4px; border-radius: 4px; background: #f0f0f3; position: relative; overflow: visible; }
+  .lcard .bar.empty { background: transparent; }
+  .lcard .bar.empty > i, .lcard .bar.empty > u { display: none; }
+  .lcard .bar.empty { background: transparent; }
+  .lcard .bar.empty > i, .lcard .bar.empty > u { display: none; }
+  .lcard .bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--accent); }
+  .lcard .bar > u { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 1px solid #f0c188; transform: translate(-50%,-50%); }
+  .lcard .barlbl { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--sub); margin-top: 6px; }
+  .lcard .barlbl b { color: #6b6b71; font-weight: 600; }
+
+  /* 家的空间 */
+  .space {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 12px; position: relative; overflow: hidden;
+  }
+  .space .canvas {
+    border-radius: 12px; background: radial-gradient(120% 100% at 50% 20%, #fbfbfc 0%, #f2f3f5 100%);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; height: 232px;
+  }
+  .space .canvas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .space .exp {
+    position: absolute; right: 20px; bottom: 20px; width: 30px; height: 30px; border-radius: 9px;
+    background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.10); display: grid; place-items: center; color: #5b5b61;
+    text-decoration: none;
+  }
+  .space .exp svg { width: 15px; height: 15px; }
+
+  /* 家中此刻 */
+  .now { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 6px 4px; }
+  .now .row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; cursor: pointer; }
+  .now .row:hover { background: #fafafb; }
+  .now .row + .row { border-top: 1px solid var(--line); }
+  .now .ico { width: 28px; height: 28px; border-radius: 9px; background: #f5f5f7; display: grid; place-items: center; color: #85858b; }
+  .now .ico svg { width: 16px; height: 16px; }
+  .now .txt { flex: 1; min-width: 0; }
+  .now .t1 { font-size: 13px; font-weight: 600; }
+  .now .t2 { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
+  .now .ch { color: #c9c9cf; }
+  .now .ch svg { width: 14px; height: 14px; }
+
+  /* 家电 */
+  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 3px; }
+  .app {
+    background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 13px;
+    position: relative; min-height: 118px; display: flex; flex-direction: column;
+  }
+  .app .ico { width: 30px; height: 30px; border-radius: 10px; background: #f5f5f7; display: grid; place-items: center; color: #84848a; margin-bottom: 8px; }
+  .app .ico svg { width: 17px; height: 17px; }
+  .app .nm { font-size: 12.5px; font-weight: 600; }
+  .app .k { font-size: 10.5px; color: var(--sub); margin-top: 8px; }
+  .app .v { font-size: 13px; font-weight: 600; margin-top: 1px; }
+  .app .ch { position: absolute; right: 10px; top: 12px; color: #c9c9cf; }
+  .app .ch svg { width: 13px; height: 13px; }
+  .app .tags { display: flex; gap: 6px; margin-top: auto; }
+  .app .tag { font-size: 10.5px; color: #7a7a80; background: #f4f4f7; border-radius: 7px; padding: 3px 7px; }
+  .app .tag.hot { color: var(--accent-deep); background: var(--soft); }
+
+  /* 手机端 */
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .apps { grid-template-columns: repeat(2, 1fr); }
+    .lights { grid-template-columns: 1fr 1fr; }
+    .space .canvas { height: 180px; }
+    .nav a { padding: 6px 11px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="on" href="#top"></a>
+    <a href="#lights"></a>
+    <a href="#apps"></a>
+    <a href="/lovelace/energy" target="_top"></a>
+  </nav>
+
+  <div class="envbar" id="envbar"></div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="sect-head">
+        <h2>灯光 <span class="sub">常用灯 · 可调亮度</span></h2>
+        <a href="#" id="allLights">全部灯光 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="lights" id="lights"></div>
+    </div>
+
+    <div class="col">
+      <div class="sect-head"><h2>家里的空间</h2><a href="/lovelace/floorplan" target="_top">全屋视图
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a></div>
+      <div class="space">
+        <div class="canvas"><img src="/local/floorplan/preview.png" alt="家里 3D 户型" /></div>
+        <a class="exp" href="/lovelace/floorplan" target="_top" title="打开 3D 户型">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/></svg>
+        </a>
+      </div>
+      <div class="sect-head"><h2>家中此刻</h2><a href="#apps">全部设备
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a></div>
+      <div class="now" id="now"></div>
+    </div>
+  </div>
+
+  <div class="sect-head" style="margin-top:18px" id="apps">
+    <h2>家电</h2>
+    <a href="#" id="allApps">展开全部 33 台
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a>
+  </div>
+  <div class="apps" id="appGrid"></div>
+</div>
+
+<script src="data.js?v=32"></script>
+<script src="app.js?v=32"></script>
+</body>
+</html>
