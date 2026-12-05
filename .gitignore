@@ -1,0 +1,12 @@
+# 敏感凭据与运行时缓存，绝不提交
+custom_components/xiaomi_vacuum_trail/_vac/
+custom_components/xiaomi_vacuum_trail/map_cache.bin
+
+# Python / 编辑器
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.idea/
+.vscode/
+.DS_Store

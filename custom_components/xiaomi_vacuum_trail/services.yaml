@@ -1,0 +1,30 @@
+reset:
+  name: 清空轨迹
+  description: 删除已保存的全部清扫轨迹
+
+import_track:
+  name: 导入轨迹
+  description: 从外部导入一段轨迹点（设备坐标）
+  fields:
+    points:
+      name: 轨迹点
+      description: "[[x, y], ...] 或 [[x, y, ts], ...]"
+      required: true
+      example: "[[1.2, 5.0], [2.0, 4.5]]"
+      selector:
+        object:
+    area:
+      name: 面积
+      description: 本次清扫面积（m²）
+      selector:
+        number:
+          min: 0
+          max: 500
+          step: 0.1
+    duration:
+      name: 时长
+      description: 本次清扫时长（秒）
+      selector:
+        number:
+          min: 0
+          max: 20000

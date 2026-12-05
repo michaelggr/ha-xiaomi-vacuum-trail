@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>扫地机</title>
+<style>
+  :root {
+    --card: #ffffff;
+    --text: #1b1b1e;
+    --sub: #9a9aa1;
+    --line: #eef0f3;
+    --accent: #ff9f0a;
+    --accent-deep: #e88300;
+    --blue: #4a90e2;
+    --mapbg: #eef1f7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: transparent; color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+  }
+  .page { display: flex; flex-direction: column; height: 100%; padding: 16px 20px 0; }
+
+  /* ---------- 头部 ---------- */
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .head h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+  .head .sub { font-size: 12px; color: var(--sub); margin-top: 3px; }
+  .ghostbtn {
+    border: 1px solid #e8e8ec; background: #fff; border-radius: 10px; padding: 7px 13px;
+    font-size: 12.5px; color: #4d4d53; display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer; font-family: inherit; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .ghostbtn:hover { border-color: #d9d9df; }
+  .ghostbtn svg { width: 14px; height: 14px; }
+
+  /* ---------- 页签 ---------- */
+  .tabs { display: flex; gap: 4px; margin: 14px 0 12px; border-bottom: 1px solid var(--line); }
+  .tabs button {
+    border: 0; background: transparent; font-family: inherit; font-size: 13px; color: #6f6f76;
+    padding: 8px 14px; border-radius: 9px 9px 0 0; cursor: pointer; position: relative;
+  }
+  .tabs button.on { color: #1f5fbf; background: #eef4ff; font-weight: 600; }
+  .tabs button.on::after {
+    content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: #4a90e2; border-radius: 2px;
+  }
+
+  /* ---------- 内容 ---------- */
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .pane { display: none; flex: 1; min-height: 0; }
+  .pane.on { display: flex; flex-direction: column; }
+
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 11px; color: #7d7d84; margin-bottom: 8px; }
+  .legend .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .legend .lg.wood { background: #d9c1a2; }
+  .legend .lg.tile { background: #c9d3d6; }
+  .legend .lg.rug { background: radial-gradient(#9fb0cc 1.2px, #dfe6f3 1.2px); background-size: 5px 5px; }
+  .legend b { color: #3d3d42; font-weight: 600; }
+  .modes { display: inline-flex; background: #f2f4f7; border-radius: 10px; padding: 3px; margin-bottom: 10px; width: fit-content; }
+  .modes button {
+    border: 0; background: transparent; font-family: inherit; font-size: 12.5px; color: #6f6f76;
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .modes button.on { background: #fff; color: #2f2f34; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-weight: 600; }
+  .modes svg { width: 14px; height: 14px; }
+
+  /* ---------- 地图 ---------- */
+  .mapwrap {
+    position: relative; flex: 1; min-height: 0; background: var(--mapbg); border-radius: 14px; overflow: hidden;
+    border: 1px solid #e6eaf1;
+  }
+  .mapwrap svg { display: block; width: 100%; height: 100%; }
+  #mapimgwrap { position: absolute; inset: 10px; display: none; align-items: center; justify-content: center; }
+  #mapimgbox { position: relative; display: inline-block; line-height: 0; }
+  #mapimgbox { position: relative; }
+  #mapimg { display: block; width: 100%; height: 100%; object-fit: fill; }
+  #hotspots { position: absolute; inset: 0; }
+  .hotspot {
+    position: absolute; border-radius: 10px; background: rgba(255,255,255,0); cursor: pointer;
+    transition: background .15s; display: flex; align-items: center; justify-content: center;
+  }
+  .hotspot:hover { background: rgba(255,255,255,.22); box-shadow: 0 0 0 2px rgba(255,255,255,.85) inset; }
+  .hotspot span {
+    font-size: 11.5px; font-weight: 600; color: #454b57; background: rgba(255,255,255,.9);
+    padding: 2px 7px; border-radius: 999px; opacity: 0; transition: opacity .15s;
+  }
+  .hotspot:hover span { opacity: 1; }
+  .room-hit { cursor: pointer; }
+  .room-hit:hover .room-fill { filter: brightness(1.06); }
+  .maplabel { font-size: 12px; font-weight: 600; fill: #454b57; }
+  .mapsub { font-size: 9px; fill: #6b7280; opacity: .85; }
+  .rugtag { font-size: 8.5px; fill: #6b7a99; font-weight: 600; }
+  .mapicon { fill: #fff; }
+
+  .zoombox { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .zoombox button.wide { width: 46px; font-size: 11px; color: #4a90e2; font-weight: 600; }
+  .zoombox button.wide.off { color: #b0b0b6; }
+  .zoombox button {
+    width: 28px; height: 28px; border: 0; border-radius: 7px; background: rgba(255,255,255,.92);
+    box-shadow: 0 1px 4px rgba(0,0,0,.10); color: #5c5c63; cursor: pointer; font-size: 15px; line-height: 1;
+  }
+  .lockbadge {
+    position: absolute; left: 10px; top: 10px; width: 28px; height: 28px; border-radius: 7px;
+    background: rgba(255,255,255,.9); box-shadow: 0 1px 4px rgba(0,0,0,.08); display: grid; place-items: center; color: #8a8a90;
+  }
+
+  /* ---------- 右侧信息卡 ---------- */
+  .maprow { display: flex; gap: 12px; flex: 1; min-height: 0; }
+  .side {
+    width: 264px; flex: none; align-self: flex-start; background: #fff; border-radius: 14px;
+    box-shadow: 0 2px 14px rgba(20,26,40,.08); padding: 13px 14px; border: 1px solid #f0f2f5;
+    display: flex; flex-direction: column;
+  }
+  .side .row1 { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #7d7d84; }
+  .side .row1 .ln { display: flex; align-items: center; gap: 8px; }
+  .side .row1 .bat { display: flex; align-items: center; gap: 4px; color: #3f3f45; font-weight: 600; }
+  .side .row1 svg { width: 13px; height: 13px; }
+  .side .name { font-size: 15px; font-weight: 700; margin-top: 8px; }
+  .side .state { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+  .stats { display: flex; margin-top: 10px; border-top: 1px solid var(--line); }
+  .stats > div { flex: 1; padding-top: 9px; }
+  .stats > div + div { border-left: 1px solid var(--line); padding-left: 12px; }
+  .stats b { display: block; font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+  .stats span { font-size: 10.5px; color: var(--sub); }
+  .acts { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .acts button {
+    border: 0; background: transparent; color: #6b6b72; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; font-size: 9.5px; font-family: inherit; padding: 2px 4px; border-radius: 7px;
+  }
+  .acts button:hover { background: #f6f7f9; color: #2f2f34; }
+  .acts button.hot { color: var(--accent-deep); }
+  .acts svg { width: 17px; height: 17px; }
+  .roomnow {
+    display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px;
+    background: #f6f8fb; border-radius: 10px; font-size: 11.5px; color: #6b6b72;
+  }
+  .roomnow i { width: 16px; height: 16px; border-radius: 50%; background: #e2edff; display: grid; place-items: center; color: #4a90e2; }
+  .roomnow svg { width: 10px; height: 10px; }
+  .roomnow b { color: #2f2f34; font-weight: 600; margin-left: auto; font-size: 12px; }
+  .quick { margin-top: 9px; border-top: 1px solid var(--line); }
+  .quick .q { display: flex; justify-content: space-between; font-size: 11.5px; color: #7d7d84; padding: 6px 2px; }
+  .quick .q + .q { border-top: 1px dashed #f2f3f6; }
+  .quick .q b { color: #3d3d42; font-weight: 600; }
+
+  /* ---------- 设置/耗材面板 ---------- */
+  .settings { flex: 1; overflow: auto; padding-right: 4px; }
+  .srow {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #fff; border: 1px solid #f0f1f4; border-radius: 12px; padding: 11px 14px; margin-bottom: 8px;
+  }
+  .srow .k { font-size: 12.5px; color: #3d3d42; }
+  .srow .k small { display: block; font-size: 10.5px; color: var(--sub); margin-top: 2px; }
+  .srow select {
+    font-family: inherit; font-size: 12px; color: #2f2f34; border: 1px solid #e6e7eb; background: #fafafb;
+    border-radius: 8px; padding: 6px 8px; min-width: 110px; outline: none;
+  }
+  .sw { position: relative; width: 40px; height: 23px; border-radius: 999px; background: #e4e5e9; border: 0; cursor: pointer; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: .16s; }
+  .sw.on { background: #34c759; }
+  .sw.on::after { left: 19.5px; }
+  .btnrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .act2 {
+    background: #fff; border: 1px solid #f0f1f4; border-radius: 12px; padding: 14px 8px; cursor: pointer;
+    font-family: inherit; font-size: 12px; color: #3d3d42; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .act2:hover { border-color: #e2e4ea; background: #fbfbfd; }
+  .act2 svg { width: 20px; height: 20px; color: #5b6b82; }
+
+  .mat { background: #fff; border: 1px solid #f0f1f4; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .mat .t { display: flex; justify-content: space-between; font-size: 12.5px; color: #3d3d42; margin-bottom: 7px; }
+  .mat .t span { color: var(--sub); font-size: 11px; }
+  .bar { height: 6px; border-radius: 6px; background: #f0f1f4; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg,#5ab0ff,#3f8cf0); }
+  .bar.warn > i { background: linear-gradient(90deg,#ffc46b,#ff9f0a); }
+  .bar.low > i { background: linear-gradient(90deg,#ff8a80,#e5533f); }
+
+  @media (max-width: 760px) {
+    .page { padding: 10px 10px 0; }
+    .maprow { flex-direction: column; }
+    .side { width: auto; }
+    .mapwrap { min-height: 300px; }
+  }
+
+  .hotspot.on { background: rgba(255,255,255,.32); box-shadow: inset 0 0 0 3px rgba(255,255,255,.95); }
+  #mapTip {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(10px);
+    background: rgba(30,32,38,.92); color: #fff; padding: 7px 13px; border-radius: 10px;
+    font-size: 12.5px; opacity: 0; transition: opacity .18s, transform .18s; pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,.18); white-space: nowrap;
+  }
+  #mapTip.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #mapTip b { font-weight: 600; margin-right: 7px; }
+  #mapTip i { font-style: normal; color: #c6cbd6; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <h1 id="vname">扫地机器人</h1>
+      <div class="sub" id="vsub">充电中</div>
+    </div>
+    <button class="ghostbtn" id="liveBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 7h11a3 3 0 0 1 3 3v7H7a3 3 0 0 1-3-3z"/><path d="M18 10h2a2 2 0 0 1 0 4h-2"/><circle cx="8.5" cy="17.5" r="1.6"/><circle cx="15.5" cy="17.5" r="1.6"/>
+      </svg>实时画面
+    </button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="map" class="on">清扫地图</button>
+    <button data-tab="settings">清洁设置</button>
+    <button data-tab="base">基站</button>
+    <button data-tab="mats">耗材与记录</button>
+  </div>
+
+  <div class="body">
+    <!-- 地图 -->
+    <div class="pane on" id="pane-map">
+      <div class="legend" id="legend">
+        <span><i class="lg rug"></i>地毯 · 扫地机实测 <b id="rugCount">0</b> 处</span>
+        <span style="color:#a5a5ab">房间名下方为地面材质（户型数据）</span>
+      </div>
+      <div class="modes" id="modes">
+        <button data-mode="只扫地"></button>
+        <button data-mode="只拖地"></button>
+        <button data-mode="扫拖同时" class="on"></button>
+      </div>
+      <div class="maprow">
+      <div class="mapwrap" id="mapwrap">
+        <svg id="map" viewBox="-16 -16 1142 1062" preserveAspectRatio="xMidYMid meet"></svg>
+        <canvas id="liveCanvas" style="display:none;width:100%;height:100%;object-fit:contain"></canvas>
+        <div id="mapimgwrap">
+          <div id="mapimgbox">
+            <img id="mapimg" alt="扫地机地图" />
+            <div id="hotspots"></div>
+          </div>
+        </div>
+        <div class="lockbadge">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        </div>
+        <div class="zoombox">
+          <button id="trailBtn" class="wide" title="显示/隐藏清扫轨迹">轨迹</button>
+          <button id="zoomIn">+</button>
+          <button id="zoomOut">−</button>
+        </div>
+      </div>
+        <aside class="side">
+          <div class="row1">
+            <span class="ln">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+              <span id="sideState">全部</span>
+            </span>
+            <span class="bat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/></svg>
+              <span id="sideBat">--%</span>
+            </span>
+          </div>
+          <div class="name" id="sideName">小白</div>
+          <div class="state" id="sideSub">充电中</div>
+          <div class="stats">
+            <div><b id="statArea">--</b><span>上次面积</span></div>
+            <div><b id="statTime">--</b><span>上次清扫</span></div>
+          </div>
+          <div class="acts">
+            <button id="actPlay"></button>
+            <button id="actDock"></button>
+            <button id="actWash"></button>
+            <button id="actWater"></button>
+            <button id="actLayer"></button>
+          </div>
+          <div class="roomnow">
+            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></i>
+            所在房间 <b id="roomNow">充电座</b>
+          </div>
+          <div class="quick" id="quick"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 清洁设置 -->
+    <div class="pane" id="pane-settings">
+      <div class="settings" id="settings"></div>
+    </div>
+
+    <!-- 基站 -->
+    <div class="pane" id="pane-base">
+      <div class="settings" id="basePanel"></div>
+    </div>
+
+    <!-- 耗材 -->
+    <div class="pane" id="pane-mats">
+      <div class="settings" id="matsPanel"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js?v=9"></script>
+<script src="live-map.js?v=1"></script>
+<script src="app.js?v=9"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# 配套 Lovelace 视图示例
+# 依赖自定义卡片 custom:wb-frame（把任意 HTML 作为 iframe 嵌入并自适应高度）。
+# 先把 www/vacuum/ 整个目录复制到 HA 的 config/www/vacuum/。
+
+views:
+  - title: 扫地机
+    icon: mdi:robot-vacuum
+    path: vacuum
+    panel: true
+    cards:
+      - type: custom:wb-frame
+        # 末尾的 ?v=1 是缓存绕过参数，改动前端后递增即可
+        url: /local/vacuum/index.html?v=1
+
+# 说明：
+# 1. index.html 会加载 data.js / live-map.js / app.js。
+# 2. live-map.js 通过 HA WebSocket 调用本集成的
+#    xiaomi_vacuum_trail/map、/trail、/extras 三个命令，画出真实栅格地图。
+# 3. 换设备时只需改 data.js 顶部的 VAC_KEY 常量（实体 ID 中段）。
+# 4. 若要把地图与 3D 户型图联动，参考 MAP_ROOMS 与 floorplan 的 data.js 使用同一坐标系。
