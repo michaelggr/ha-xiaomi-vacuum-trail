@@ -381,14 +381,20 @@
     $('#aq2').innerHTML = rows2.join(' ');
 
     const occ = stateOf(ENV.occupancy);
-    $('#presenceTxt').textContent = occ && occ !== 'unavailable' ? occ.replace('在线', '在家') : '家里没人';
+    const hasPeople = occ && occ !== 'unavailable' && !/^0\b/.test(occ);
+    $('#presenceTxt').textContent = hasPeople ? occ.replace('在线', '在家') : '家里没人';
+    // 对齐参考图：胶囊右侧的橙色信号强度条，格数随在家成员数变化
+    const bars = $('#presenceBars');
+    if (bars) bars.innerHTML = [1, 2, 3].map(n =>
+      `<span class="pb${hasPeople && n <= (parseInt(occ, 10) || 1) ? ' on' : ''}"></span>`).join('');
   }
 
   /* ---------------- 24h 曲线 ---------------- */
   let histAt = 0;
   async function loadHistory(force) {
     const h = getHass();
-    if (!h || (!force && Date.now() - histAt < 300000)) return;
+    // 独立打开页面时用 __wbHass（已补 callApi）；内嵌时用父窗口原生 hass
+    if (!h || typeof h.callApi !== 'function' || (!force && Date.now() - histAt < 300000)) return;
     histAt = Date.now();
     try {
       const end = new Date();
@@ -449,7 +455,7 @@
       const lit = roomLit(r);
       const t = roomTemp(r, main);
       let sub = r.temp && t != null ? `${fmtT(t)}°` : (lit ? '灯已开' : '灯已关');
-      if (vacRoomsMapped.length && vacRoomsMapped.indexOf(r.name) < 0 && r.name === '次卧') sub += ' · 未建图';
+      // 底部导航只显示温度/灯光状态，不再附加"未建图"文字（3D 标签上仍保留标记）
       return `<button class="chip${lit ? ' lit' : ''}${selected === id ? ' active' : ''}" data-room="${id}">
         <span class="cico">${icon(r.icon)}</span>
         <span class="ctxt"><span class="cname">${r.name}</span><span class="csub">${sub}</span></span>

@@ -76,6 +76,13 @@
   .presence i { width: 18px; height: 18px; border-radius: 50%; background: #dff0e2; display: grid; place-items: center; }
   .presence i::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #34c759; }
   .presence em { font-style: normal; color: var(--accent-deep); font-weight: 600; }
+  /* 参考图：胶囊右侧橙色信号强度条 */
+  #presenceBars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 2px; }
+  #presenceBars .pb { width: 3px; border-radius: 2px; background: #f0d9b5; }
+  #presenceBars .pb:nth-child(1) { height: 5px; }
+  #presenceBars .pb:nth-child(2) { height: 8px; }
+  #presenceBars .pb:nth-child(3) { height: 11px; }
+  #presenceBars .pb.on { background: #ff9f2e; }
 
   /* ================= 右上工具条 ================= */
   .toolbar { position: absolute; right: 16px; top: 12px; display: flex; gap: 2px; }
@@ -238,7 +245,7 @@
       <div class="hist-head"><span>近 24 小时室温</span><span id="histRange">低 --° 高 --°</span></div>
       <svg id="histChart" viewBox="0 0 306 54" preserveAspectRatio="none"></svg>
     </div>
-    <div class="presence" id="presence"><i></i><span id="presenceTxt">家里没人</span><em></em></div>
+    <div class="presence" id="presence"><i></i><span id="presenceTxt">家里没人</span><em id="presenceBars"></em></div>
   </section>
 
   <div class="toolbar">
@@ -281,10 +288,10 @@
 </div>
 
 <script src="three.min.js"></script>
-<script src="wb-hass.js?v=1"></script>
+<script src="wb-hass.js?v=2"></script>
 <script src="wb-ui.js?v=1"></script>
-<script src="data.js?v=39"></script>
-<script src="scene.js?v=39"></script>
-<script src="app.js?v=39"></script>
+<script src="data.js?v=40"></script>
+<script src="scene.js?v=40"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>
