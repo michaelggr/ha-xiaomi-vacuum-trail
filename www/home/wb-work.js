@@ -50,7 +50,11 @@
         return w != null && w >= (rule.minW == null ? 0 : rule.minW);
       }
       if (rule.mode === 'switch') return String(s) === 'on';
-      if (rule.mode === 'state') return stateWorking(s, d.kind);
+      if (rule.mode === 'state') {
+        // 规则可指定仅某些状态算工作（如媒体设备仅 playing，on 只是开机待机）
+        if (rule.workStates) return rule.workStates.indexOf(String(s)) >= 0;
+        return stateWorking(s, d.kind);
+      }
     }
 
     // 无规则设备：通用判断

@@ -42,17 +42,17 @@ const WORK_RULES = {
   // ---------- 有现成运行时长传感器的空调 ----------
   'climate.hai_xin_kong_diao_climate': { mode: 'state', workTime: 'sensor.hai_xin_kong_diao_today_s_runtime', workTimeLabel: '今日运行', workTimeUnit: ' h', power: 'sensor.hai_xin_kong_diao_today_s_energy', powerLabel: '今日耗电', powerUnit: ' kWh' },
   'climate.xiaomi_cn_2197292474_rrnh00': { mode: 'state', workTime: 'sensor.xiaomi_cn_2197292474_rrnh00_running_duration_p_9_5', workTimeLabel: '累计运行', workTimeUnit: ' h' },
-  // ---------- 电视/投影：state 判断 + 今日运行时长（history 统计） ----------
-  'media_player.zhu_wo_jmgo_o3_0195_2': { mode: 'state', runtimeOf: 'media_player.zhu_wo_jmgo_o3_0195_2' },
-  'media_player.zhu_wo_jmgo_o3_0195_3': { mode: 'state', runtimeOf: 'media_player.zhu_wo_jmgo_o3_0195_3' },
-  // ---------- 音箱：state 判断 + 今日播放时长（history 统计 on/playing 状态） ----------
-  'media_player.xiaomi_cn_338143536_lx5a': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_338143536_lx5a', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 主卧音箱
-  'media_player.xiaomi_cn_419384462_lx5a': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_419384462_lx5a', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 次卧音箱
-  'media_player.xiaomi_cn_865973730_x4b':  { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_865973730_x4b', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 北卧家庭屏
-  'media_player.xiaomi_cn_801245573_l05b': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_801245573_l05b', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 餐厅音箱
-  'media_player.xiaomi_cn_289729299_lx05': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_289729299_lx05', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 厨房音箱
-  'media_player.xiaomi_cn_316354768_lx05': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_316354768_lx05', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 主卫音箱
-  'media_player.xiaomi_cn_289326803_lx05': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_289326803_lx05', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 公卫音箱
+  // ---------- 电视/投影：仅 playing 算工作中（on 只是开机待机）+ 今日播放时长 ----------
+  'media_player.zhu_wo_jmgo_o3_0195_2': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.zhu_wo_jmgo_o3_0195_2', runtimeLabel: '播放时长', runtimeStates: ['playing'] },
+  'media_player.zhu_wo_jmgo_o3_0195_3': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.zhu_wo_jmgo_o3_0195_3', runtimeLabel: '播放时长', runtimeStates: ['playing'] },
+  // ---------- 音箱：仅 playing 算工作中（on 只是开机待机）+ 今日播放时长 ----------
+  'media_player.xiaomi_cn_338143536_lx5a': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_338143536_lx5a', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 主卧音箱
+  'media_player.xiaomi_cn_419384462_lx5a': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_419384462_lx5a', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 次卧音箱
+  'media_player.xiaomi_cn_865973730_x4b':  { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_865973730_x4b', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 北卧家庭屏
+  'media_player.xiaomi_cn_801245573_l05b': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_801245573_l05b', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 餐厅音箱
+  'media_player.xiaomi_cn_289729299_lx05': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_289729299_lx05', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 厨房音箱
+  'media_player.xiaomi_cn_316354768_lx05': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_316354768_lx05', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 主卫音箱
+  'media_player.xiaomi_cn_289326803_lx05': { mode: 'state', workStates: ['playing'], runtimeOf: 'media_player.xiaomi_cn_289326803_lx05', runtimeLabel: '播放时长', runtimeStates: ['playing'] }, // 公卫音箱
   // ---------- 智能床：不参与工作中判断 ----------
   'select.enwo_cn_2176779583_ec302_mode_p_2_4': { mode: 'none' },
   // ---------- 3D 打印机：状态判断，有现成时长 ----------
