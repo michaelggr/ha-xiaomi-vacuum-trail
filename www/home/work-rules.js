@@ -45,6 +45,14 @@ const WORK_RULES = {
   // ---------- 电视/投影：state 判断 + 今日运行时长（history 统计） ----------
   'media_player.zhu_wo_jmgo_o3_0195_2': { mode: 'state', runtimeOf: 'media_player.zhu_wo_jmgo_o3_0195_2' },
   'media_player.zhu_wo_jmgo_o3_0195_3': { mode: 'state', runtimeOf: 'media_player.zhu_wo_jmgo_o3_0195_3' },
+  // ---------- 音箱：state 判断 + 今日播放时长（history 统计 on/playing 状态） ----------
+  'media_player.xiaomi_cn_338143536_lx5a': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_338143536_lx5a', runtimeLabel: '播放时长' }, // 主卧音箱
+  'media_player.xiaomi_cn_419384462_lx5a': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_419384462_lx5a', runtimeLabel: '播放时长' }, // 次卧音箱
+  'media_player.xiaomi_cn_865973730_x4b':  { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_865973730_x4b', runtimeLabel: '播放时长' }, // 北卧家庭屏
+  'media_player.xiaomi_cn_801245573_l05b': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_801245573_l05b', runtimeLabel: '播放时长' }, // 餐厅音箱
+  'media_player.xiaomi_cn_289729299_lx05': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_289729299_lx05', runtimeLabel: '播放时长' }, // 厨房音箱
+  'media_player.xiaomi_cn_316354768_lx05': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_316354768_lx05', runtimeLabel: '播放时长' }, // 主卫音箱
+  'media_player.xiaomi_cn_289326803_lx05': { mode: 'state', runtimeOf: 'media_player.xiaomi_cn_289326803_lx05', runtimeLabel: '播放时长' }, // 公卫音箱
   // ---------- 智能床：不参与工作中判断 ----------
   'select.enwo_cn_2176779583_ec302_mode_p_2_4': { mode: 'none' },
   // ---------- 3D 打印机：状态判断，有现成时长 ----------

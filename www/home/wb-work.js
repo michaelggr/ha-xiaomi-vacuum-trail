@@ -77,9 +77,9 @@
     if (rule.workTime && stateOf(rule.workTime) != null) {
       out.push({ k: rule.workTimeLabel || '运行时长', v: stateOf(rule.workTime), unit: rule.workTimeUnit || '' });
     }
-    // 没有现成时长传感器时，用 history 统计的今日运行时长
+    // 没有现成时长传感器时，用 history 统计的今日运行时长（标签可自定义：音箱用"播放时长"）
     if (rule.runtimeOf && runtimeCache && runtimeCache[rule.runtimeOf] != null && !rule.workTime) {
-      out.push({ k: '今日运行', v: runtimeCache[rule.runtimeOf], unit: ' h', digits: 1 });
+      out.push({ k: rule.runtimeLabel || '今日运行', v: runtimeCache[rule.runtimeOf], unit: ' h', digits: 1 });
     }
     if (rule.totalTime && stateOf(rule.totalTime) != null) {
       out.push({ k: rule.totalTimeLabel || '累计时长', v: stateOf(rule.totalTime), unit: rule.totalTimeUnit || '' });
