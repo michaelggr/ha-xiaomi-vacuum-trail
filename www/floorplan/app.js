@@ -469,6 +469,7 @@
   /* ---------------- 房间面板 ---------------- */
   let selected = null;
   let panelExpanded = false;
+  let vacuumPanel = false; // 扫地机专用面板打开时，阻止定时 sync 把它重绘成普通房间面板
 
   function lightPct(eid) {
     const b = attrOf(eid, 'brightness');
@@ -491,6 +492,7 @@
   }
 
   function renderPanel() {
+    if (vacuumPanel) return; // 扫地机面板由 openVacuum 单独维护
     const panel = $('#roomPanel');
     if (!selected) { panel.classList.remove('open'); $('#sideActions').style.display = ''; return; }
     const r = ROOM_BY_ID[selected];
@@ -581,6 +583,7 @@
   function openRoom(id) {
     if (selected === id) { closeRoom(); return; }
     selected = id;
+    vacuumPanel = false;
     panelExpanded = false;
     scene.select(id);
     renderPanel();
@@ -588,6 +591,7 @@
   }
   function closeRoom() {
     selected = null;
+    vacuumPanel = false;
     scene.select(null);
     renderPanel();
     renderChips();
@@ -662,6 +666,7 @@
   function openVacuum() {
     const r = ROOM_BY_ID['bath1_dry'];
     selected = 'bath1_dry';
+    vacuumPanel = true;
     scene.select('bath1_dry');
     const s = stateOf(ENV.vacuum);
     const pct = num(ENV.vacuumBattery);
@@ -686,7 +691,8 @@
       call('vacuum', act === 'start' ? 'start' : 'return_to_base', { entity_id: ENV.vacuum });
       setTimeout(() => openVacuum(), 500);
     }
-    if (e.target.closest('[data-act="back"]')) openRoom('bath1_dry');
+    // 从扫地机面板返回时 selected 仍是 bath1_dry，先清空才能强制打开普通房间面板
+    if (e.target.closest('[data-act="back"]')) { selected = null; openRoom('bath1_dry'); }
   });
 
   /* ---------------- 抽屉 ---------------- */
@@ -799,7 +805,7 @@
     renderEnv();
     renderChips();
     robotSync();
-    if (selected) renderPanel();
+    if (selected && !vacuumPanel) renderPanel();
   }
 
   // 调试入口：验证真实地图坐标映射与机器人位置时用
