@@ -187,12 +187,27 @@
       const cv = document.getElementById('liveCanvas');
       if (cv) {
         const liveMap = new WBLiveMap(cv);
+        // 点击真实地图上的房间：显示材质/地毯提示（与 SVG 模式一致的交互）
+        liveMap.onRoomClick = (room) => {
+          const metaRoom = MAP_ROOMS.find(r => r.name === room.name) || {};
+          const bits = [];
+          if (metaRoom.mat) bits.push(metaRoom.mat);
+          const carpetCount = (liveMap.carpets || []).length;
+          if (carpetCount) bits.push('全屋地毯 ' + carpetCount + ' 处');
+          showMapTip(room.name, bits.join(' · '));
+        };
         liveMap.init().then(ok => {
           if (!ok) return;               // 取不到则退回抓屏底图
           document.getElementById('map').style.display = 'none';
           document.getElementById('mapimgwrap').style.display = 'none';
           cv.style.display = 'block';
           window.__wbLiveMap = liveMap;  // 供 renderRobot 判断是否跳过 SVG 机器人
+          // 真实地图地毯数（来自解密地图的多边形，比户型推算更准）
+          const rugEl = document.getElementById('rugCount');
+          if (rugEl && liveMap.carpets.length) rugEl.textContent = liveMap.carpets.length;
+          // 画布尺寸随容器变化，重绘以保证清晰度与正确缩放
+          const ro = new ResizeObserver(() => liveMap.draw());
+          ro.observe(document.getElementById('mapwrap'));
           liveMap.refreshTrail();
           setInterval(() => liveMap.refreshTrail(), 4000);
         });
@@ -645,10 +660,38 @@
     svgEl.setAttribute('viewBox', `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
   }
   const trailBtn = document.getElementById('trailBtn');
-  if (trailBtn) trailBtn.addEventListener('click', () => { showTrail = !showTrail; renderRobot(); });
+  if (trailBtn) trailBtn.addEventListener('click', () => {
+    showTrail = !showTrail;
+    // 真实栅格地图模式：切换 liveMap 轨迹与按钮态；同时同步给 SVG 模式
+    const lm = window.__wbLiveMap;
+    if (lm) { lm.opts.showTrail = showTrail; lm.draw(); }
+    renderRobot();
+    trailBtn.classList.toggle('off', !showTrail);
+    trailBtn.textContent = showTrail ? '轨迹' : '轨迹关';
+  });
 
-  $('#zoomIn').addEventListener('click', () => { zoom = Math.min(2.2, zoom * 1.2); applyZoom(); });
-  $('#zoomOut').addEventListener('click', () => { zoom = Math.max(0.7, zoom / 1.2); applyZoom(); });
+  $('#zoomIn').addEventListener('click', () => {
+    const lm = window.__wbLiveMap;
+    if (lm) { lm.setZoom(lm.zoom * 1.25); return; }
+    zoom = Math.min(2.2, zoom * 1.2); applyZoom();
+  });
+  $('#zoomOut').addEventListener('click', () => {
+    const lm = window.__wbLiveMap;
+    if (lm) { lm.setZoom(lm.zoom / 1.25); return; }
+    zoom = Math.max(0.7, zoom / 1.2); applyZoom();
+  });
+
+  // 房间名/材质标注开关（真实栅格地图模式）
+  let labelsOn = true;
+  const labelToggle = document.getElementById('labelToggle');
+  if (labelToggle) labelToggle.addEventListener('click', () => {
+    labelsOn = !labelsOn;
+    const lm = window.__wbLiveMap;
+    if (lm) { lm.opts.showLabels = labelsOn; lm.draw(); }
+    labelToggle.classList.toggle('off', !labelsOn);
+    const st = document.getElementById('labelState');
+    if (st) st.textContent = labelsOn ? '开' : '关';
+  });
 
   /* ---------------- 主循环 ---------------- */
   function sync() {

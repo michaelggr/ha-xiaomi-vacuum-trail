@@ -182,6 +182,10 @@
     .mapwrap { min-height: 300px; }
   }
 
+  .legend-toggle { cursor: pointer; color: #4a90e2; user-select: none; }
+  .legend-toggle b { font-weight: 600; }
+  .legend-toggle.off { color: #a5a5ab; }
+  .legend-note { color: #e07b39; background: rgba(224,123,57,.10); padding: 1px 7px; border-radius: 999px; }
   .hotspot.on { background: rgba(255,255,255,.32); box-shadow: inset 0 0 0 3px rgba(255,255,255,.95); }
   #mapTip {
     position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(10px);
@@ -220,7 +224,9 @@
     <div class="pane on" id="pane-map">
       <div class="legend" id="legend">
         <span><i class="lg rug"></i>地毯 · 扫地机实测 <b id="rugCount">0</b> 处</span>
-        <span style="color:#a5a5ab">房间名下方为地面材质（户型数据）</span>
+        <span class="legend-toggle" id="labelToggle" title="点击切换房间名/材质标注">房间名 · 材质 <b id="labelState">开</b></span>
+        <span style="color:#a5a5ab">点房间看材质 · 双击/滚轮缩放</span>
+        <span class="legend-note" title="扫地机未进入次卧建图">次卧 · 未建图</span>
       </div>
       <div class="modes" id="modes">
         <button data-mode="只扫地"></button>
@@ -296,8 +302,8 @@
   </div>
 </div>
 
-<script src="data.js?v=9"></script>
-<script src="live-map.js?v=1"></script>
-<script src="app.js?v=9"></script>
+<script src="data.js?v=11"></script>
+<script src="live-map.js?v=3"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
