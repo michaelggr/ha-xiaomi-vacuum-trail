@@ -132,6 +132,8 @@
   .now .t2 { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
   .now .ch { color: #c9c9cf; }
   .now .ch svg { width: 14px; height: 14px; }
+  .now .row.empty { justify-content: center; color: var(--sub); font-size: 12.5px; cursor: default; }
+  #nowCount { color: var(--sub); font-weight: 400; }
 
   /* 家电 */
   .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 3px; }
@@ -191,7 +193,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/></svg>
         </a>
       </div>
-      <div class="sect-head"><h2>家中此刻</h2><a href="#" id="allDevices">全部设备
+      <div class="sect-head"><h2>家中此刻</h2><a href="#" id="allDevices">全部设备<span id="nowCount"></span>
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a></div>
       <div class="now" id="now"></div>
     </div>
@@ -207,7 +209,9 @@
 
 <script src="wb-hass.js?v=2"></script>
 <script src="wb-ui.js?v=1"></script>
-<script src="data.js?v=40"></script>
-<script src="app.js?v=39"></script>
+<script src="wb-work.js?v=1"></script>
+<script src="devices-data.js?v=5"></script>
+<script src="data.js?v=41"></script>
+<script src="app.js?v=40"></script>
 </body>
 </html>

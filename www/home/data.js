@@ -63,14 +63,8 @@ const LIGHTS = [
   { n: '南阳台灯', e: 'light.wiing_cn_1186897456_dmsswd_s_2_light' }
 ];
 
-const NOW = [
-  {
-    n: '主卧投影', e: 'media_player.zhu_wo_jmgo_o3_0195_2', icon: 'tv',
-    map: { on: '播放中', playing: '播放中', idle: '待机', paused: '已暂停', off: '已关机' }
-  },
-  { n: '扫地机器人', e: 'vacuum.xiaomi_cn_1215046992_qv41cn', icon: 'vacuum',
-    map: { docked: '在充电座充电', cleaning: '清扫中', returning: '回充中', idle: '待机', paused: '已暂停' } }
-];
+/* 家中此刻：不再写死设备，改由 app.js 从 DEVICE_GROUPS（设备页同一份清单）
+ * 动态筛选"正在工作中"的设备；判断口径见 wb-work.js，两页保持一致。 */
 
 /* 首页默认展示的常用家电：从家电主清单取前 4 个，保持单一数据源 */
 const APPS = APPLIANCES.slice(0, 4);

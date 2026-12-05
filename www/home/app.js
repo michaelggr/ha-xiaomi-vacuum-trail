@@ -43,7 +43,9 @@
   function stateOf(e) {
     const h = getHass();
     if (h && h.states[e]) return h.states[e].state;
-    return DEMO[e];
+    // 独立打开时先用首页兜底值，再用设备页清单里的兜底值
+    if (DEMO[e] != null) return DEMO[e];
+    return typeof DEMO_DEVICES !== 'undefined' ? DEMO_DEVICES[e] : undefined;
   }
   function attrOf(e, k) {
     const h = getHass();
@@ -123,14 +125,33 @@
     }).join('');
   }
 
-  /* ---------------- 家中此刻 ---------------- */
+  /* ---------------- 家中此刻：只显示正在工作中的设备 ---------------- */
+  // 从设备页同一份清单里，按类别范围 + 共享"工作中"口径筛出运行中的设备
+  function workingDevices() {
+    if (typeof DEVICE_GROUPS === 'undefined' || !window.__wbIsWorking) return [];
+    const scope = window.__wbWorkScope || [];
+    const list = [];
+    DEVICE_GROUPS.forEach(g => {
+      if (scope.indexOf(g.cat) < 0) return;
+      g.items.forEach(d => {
+        if (window.__wbIsWorking(stateOf(d.e), d.kind)) list.push(d);
+      });
+    });
+    return list;
+  }
   function renderNow() {
-    $('#now').innerHTML = NOW.map(n => {
-      const s = stateOf(n.e);
-      const txt = (n.map && n.map[s]) || s || '--';
-      return `<div class="row" data-e="${n.e}" title="查看 ${n.n} 详情">
-        <span class="ico">${svg(n.icon)}</span>
-        <span class="txt"><div class="t1">${n.n}</div><div class="t2">${txt}</div></span>
+    const list = workingDevices();
+    // 「全部设备（N）」角标与列表数量保持一致
+    const badge = $('#nowCount');
+    if (badge) badge.textContent = '（' + list.length + '）';
+    if (!list.length) {
+      $('#now').innerHTML = '<div class="row empty">当前没有正在工作的设备</div>';
+      return;
+    }
+    $('#now').innerHTML = list.map(d => {
+      return `<div class="row" data-e="${d.e}" title="查看 ${d.n} 详情">
+        <span class="ico">${svg(d.icon)}</span>
+        <span class="txt"><div class="t1">${d.n}</div><div class="t2">${appValue(d)}</div></span>
         <span class="ch">${svg('chevron')}</span>
       </div>`;
     }).join('');
@@ -260,6 +281,8 @@
   });
   $('#allDevices').addEventListener('click', e => {
     e.preventDefault();
+    // 告诉设备页默认选中"工作中"分类；iframe 内通过 location.search 读取
+    try { sessionStorage.setItem('wbDevicesWorking', '1'); } catch (err) { }
     if (window.__wbUI) window.__wbUI.go('/lovelace/all-devices');
     else location.href = '/lovelace/all-devices';
   });

@@ -86,16 +86,35 @@
     return ['on', 'playing', 'cleaning', 'open', 'streaming', 'gas', 'heat', 'cool'].indexOf(s) >= 0;
   }
 
-  let activeCat = '全部';
+  // 首页「全部设备（N）」点击后经 sessionStorage 传来意图，默认落到"工作中"分类
+  let wantWorking = /[?&]working=1/.test(location.search);
+  try {
+    if (sessionStorage.getItem('wbDevicesWorking') === '1') { wantWorking = true; sessionStorage.removeItem('wbDevicesWorking'); }
+  } catch (e) { }
+  let activeCat = wantWorking ? '工作中' : '全部';
 
   function renderChips() {
     $('#chips').innerHTML = DEVICE_CATS.map(c =>
       `<button class="chip${c === activeCat ? ' on' : ''}" data-cat="${c}">${c}</button>`).join('');
   }
   function renderGroups() {
-    const groups = DEVICE_GROUPS.filter(g => activeCat === '全部' || g.cat === activeCat);
-    const total = DEVICE_GROUPS.reduce((n, g) => n + g.items.length, 0);
-    $('#count').textContent = total + ' 个设备';
+    let groups;
+    if (activeCat === '工作中') {
+      // 与首页「家中此刻」完全同口径：只看家电/影音范围内正在运转的设备
+      const scope = window.__wbWorkScope || [];
+      const items = [];
+      DEVICE_GROUPS.forEach(g => {
+        if (scope.indexOf(g.cat) < 0) return;
+        g.items.forEach(d => {
+          if (window.__wbIsWorking && window.__wbIsWorking(stateOf(d.e), d.kind)) items.push(d);
+        });
+      });
+      groups = items.length ? [{ cat: '工作中', title: '正在工作中', items: items }] : [];
+    } else {
+      groups = DEVICE_GROUPS.filter(g => activeCat === '全部' || g.cat === activeCat);
+    }
+    const total = groups.reduce((n, g) => n + g.items.length, 0);
+    $('#count').textContent = activeCat === '工作中' ? total + ' 个工作中的设备' : total + ' 个设备';
     $('#groups').innerHTML = groups.map(g => {
       const cards = g.items.map(d =>
         `<div class="dcard${isOn(d) ? ' on' : ''}" data-e="${d.e}"${d.view ? ` data-view="${d.view}"` : ''} title="查看 ${d.n}">
