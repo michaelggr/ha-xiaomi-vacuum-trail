@@ -22,6 +22,8 @@ const APPLIANCES = [
   { n: '燃气热水器',   icon: 'waterheater', e: 'water_heater.haier_0439cb0c2944_gas_water_heater', k: '热水状态', kind: 'onoff' },
   { n: '电风扇',       icon: 'fan',    e: 'fan.jipin_cn_2033277764_011_s_2_fan', k: '风扇状态', kind: 'onoff' },
   { n: '主卫浴霸',     icon: 'bath',   e: 'climate.xiaomi_cn_945142061_v2', k: '浴霸状态', kind: 'climate' },
+  { n: '公卫浴霸',     icon: 'bath',   e: 'switch.giot_cn_2007888923_v1ibhw_heating_p_4_6', k: '取暖状态', kind: 'onoff' },
+  { n: '油烟机',       icon: 'hood',   e: 'switch.xiaomi_cn_828318305_ym2d_on_p_2_1', k: '电源状态', kind: 'onoff' },
   { n: '新风空调',     icon: 'ac',     e: 'climate.bei_wo_xin_feng_kong_diao', k: '空调状态', kind: 'climate' }
 ];
 

@@ -21,6 +21,18 @@
     curtain: '<path d="M4 3h16"/><path d="M6 3c0 8-2 12-3 18M18 3c0 8 2 12 3 18"/><path d="M10 3c0 8-1 13-2 18M14 3c0 8 1 13 2 18"/>',
     valve: '<circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>',
     camera: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8 6l1-2h6l1 2"/>',
+    hood: '<path d="M3 6h18l-2 5H5z"/><path d="M12 11v6"/><path d="M8 20c0-1.5 4-1.5 4 0M12 20c0-1.5 4-1.5 4 0"/>',
+    kettle: '<path d="M6 8h10l-1 12H7z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    microwave: '<rect x="3" y="5" width="18" height="13" rx="2"/><rect x="5" y="7" width="10" height="9" rx="1"/><path d="M17 8v2M17 12v2"/>',
+    dishwasher: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16"/><circle cx="12" cy="14" r="4"/><path d="M7 5.5h.01"/>',
+    oven: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="6" y="7" width="12" height="10" rx="1"/><path d="M6 5h.01M9 5h.01"/>',
+    cooktop: '<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/><path d="M8 5v1M16 5v1"/>',
+    heater: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8c0 1.5 2 1.5 2 3M12 8c0 1.5 2 1.5 2 3M16 8c0 1.5 0 3 0 3M8 14c0 1.5 2 1.5 2 3M12 14c0 1.5 2 1.5 2 3"/>',
+    bed: '<path d="M3 18v-7h18v7"/><path d="M3 11V7h8v4"/><path d="M3 18v2M21 18v2"/><path d="M11 11h10v3"/>',
+    outlet: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9v2M15 9v2"/><circle cx="12" cy="15" r="1"/>',
+    pump: '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/>',
+    mosquito: '<circle cx="12" cy="9" r="4"/><path d="M12 5V3M9 6 7 4M15 6l2-2"/><path d="M8 14v4M16 14v4M8 18h8"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>'
   };
   function svg(name) {
