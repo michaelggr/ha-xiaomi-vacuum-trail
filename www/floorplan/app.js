@@ -574,7 +574,7 @@
       const txt = d.k === 'media' ? mediaText(s) : d.k === 'light' ? (s === 'on' ? '开' : '关')
         : d.k === 'cover' ? (s === 'open' ? '打开' : '关闭')
           : d.k === 'climate' ? climateText(d.e) : (s || '--');
-      return `<div class="rl-row"><span>${d.n}</span><span>${txt}</span></div>`;
+      return `<div class="rl-row" data-e="${d.e}" title="查看 ${d.n} 详情"><span>${d.n}</span><span>${txt}</span></div>`;
     }).join('') + '</div>';
 
     panel.innerHTML = html;
@@ -645,9 +645,10 @@
     }
     const wide = t.closest('.wide[data-ent]');
     if (wide) {
+      // 媒体/风扇/扫地机/水阀这类没有行内开关的，点整行打开设备详情
       const eid = wide.getAttribute('data-ent');
       const dom = eid.split('.')[0];
-      if (dom === 'media' || dom === 'fan' || dom === 'vacuum') { /* 用右侧按钮控制 */ }
+      if (dom === 'media' || dom === 'fan' || dom === 'vacuum' || dom === 'water') info(eid);
     }
   });
 
@@ -750,6 +751,26 @@
     spinTimer = setInterval(() => scene.orbit(0.004), 40);
   });
   $('#wholeBtn').addEventListener('click', () => { closeRoom(); scene.resetView(); });
+
+  /* ---------------- 信息块与列表行：打开设备详情 ---------------- */
+  function info(entityId) { if (window.__wbUI) window.__wbUI.openInfo(entityId); }
+  document.addEventListener('click', e => {
+    // 环境面板：温度 / 空气 / 甲醛等分别打开对应传感器
+    const t = e.target;
+    if (t.closest('#bigTemp') || t.closest('.env-temp')) { info(ENV.temp); return; }
+    if (t.closest('#aq1')) { info(ENV.pm25); return; }
+    if (t.closest('#aq2')) { info(ENV.hcho); return; }
+    if (t.closest('#presence')) { info(ENV.occupancy); return; }
+    // 底部电量 / 门锁
+    if (t.closest('#meterVac')) { openVacuum(); return; }
+    if (t.closest('#meterLock')) { info(ENV.lockEvent); return; }
+    // 3D 房间标签：点击打开房间面板（标签层本身不拦截指针，靠坐标命中）
+    const tag = t.closest('.room-tag[data-room]');
+    if (tag) { openRoom(tag.getAttribute('data-room')); return; }
+    // 房间面板里的设备列表行：打开对应设备详情
+    const row = t.closest('.rp-list .rl-row[data-e]');
+    if (row) { info(row.getAttribute('data-e')); return; }
+  });
 
   /* ---------------- 主循环 ---------------- */
   /* ---------------- 房间标签（HTML 叠加，保证文字清晰） ---------------- */

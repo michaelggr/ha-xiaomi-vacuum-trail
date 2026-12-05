@@ -4,9 +4,23 @@
 
 const NAV = [
   { txt: '首页', href: '#top', icon: 'home', on: true },
-  { txt: '房间', href: '#lights', icon: 'rooms' },
+  { txt: '房间', href: '/lovelace/floorplan', icon: 'rooms', top: true },
   { txt: '设备', href: '#apps', icon: 'devices' },
-  { txt: '能源', href: '/lovelace/energy', icon: 'energy', top: true }
+  { txt: '能源', href: '/lovelace/power-stats', icon: 'energy', top: true }
+];
+
+/* "展开全部"用的设备清单：只列真实存在的实体，点击可看详情/控制 */
+const ALL_APPS = [
+  { n: '门口摄像头', icon: 'doorcam', e: 'event.xiaomi_cn_1193698148_s1_lock_event_e_2_1020', k: '最近事件' },
+  { n: '扫地机器人', icon: 'vacuum', e: 'vacuum.xiaomi_cn_1215046992_qv41cn', k: '清扫控制', view: '/lovelace/vacuum' },
+  { n: '主卧投影', icon: 'tv', e: 'media_player.zhu_wo_jmgo_o3_0195_2', k: '播放状态' },
+  { n: '海尔洗衣机', icon: 'washer', e: 'sensor.mibx5_cn_2150251760_f83_status_p_2_2', k: '运行状态' },
+  { n: '客厅主灯', icon: 'bulb', e: 'light.jdjz_cn_2108814194_e1l96_s_2_light', k: '灯光' },
+  { n: '餐厅灯', icon: 'bulb', e: 'light.yeelink_cn_1208093606_mbulb3_s_2', k: '灯光' },
+  { n: '走廊灯组', icon: 'bulb', e: 'light.mijia_cn_group_2080592637245546496_group3_s_2_light', k: '灯光' },
+  { n: '南阳台灯', icon: 'bulb', e: 'light.wiing_cn_1186897456_dmsswd_s_2_light', k: '灯光' },
+  { n: '室内温度', icon: 'devices', e: 'sensor.zm1_b0f8931ee681_temperature', k: '环境监测' },
+  { n: '门锁事件', icon: 'doorcam', e: 'event.xiaomi_cn_1193698148_s1_lock_event_e_2_1020', k: '开门记录' }
 ];
 
 /* 环境条：没有的传感器会自动跳过 */

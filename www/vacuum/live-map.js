@@ -183,7 +183,7 @@
       const c = this.canvas;
       // 点击房间：按 name_pos 找最近房间（阈值内命中）
       c.addEventListener('click', (ev) => {
-        if (!this.meta) return;
+        if (!this.meta || this.opts.locked) return;
         const rect = c.getBoundingClientRect();
         const sx = (ev.clientX - rect.left) * (c.width / rect.width);
         const sy = (ev.clientY - rect.top) * (c.height / rect.height);
@@ -215,6 +215,7 @@
       // 滚轮缩放（以指针为中心）
       c.addEventListener('wheel', (ev) => {
         ev.preventDefault();
+        if (this.opts.locked) return;
         const rect = c.getBoundingClientRect();
         const sx = (ev.clientX - rect.left) * (c.width / rect.width);
         const sy = (ev.clientY - rect.top) * (c.height / rect.height);
@@ -231,6 +232,23 @@
     }
 
     setZoom(z) { this.zoom = Math.max(1, Math.min(4, z)); this.panX = this.panY = 0; this.draw(); }
+
+    // 定位到某个房间：选中并放大，便于"所在房间"等入口快速跳转
+    focusRoom(name) {
+      const room = this.rooms.find(r => r.name === name) || null;
+      this.selectedRoom = room;
+      if (room && room.name_pos) {
+        const [px, py] = this.toPixelXY(room.name_pos[0], room.name_pos[1]);
+        this.zoom = 2.2;
+        // 平移使目标房间落在画布中心
+        const c = this.canvas;
+        const base = Math.min(c.width / this.width, c.height / this.height) * this.zoom;
+        this.panX = c.width / 2 - px * base - (c.width - this.width * base) / 2;
+        this.panY = c.height / 2 - py * base - (c.height - this.height * base) / 2;
+      }
+      this.draw();
+      return !!room;
+    }
 
     draw() {
       if (!this.grid) return;

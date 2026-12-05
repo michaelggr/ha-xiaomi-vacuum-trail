@@ -96,11 +96,11 @@ const MODE_BUTTONS = [
 ];
 
 const MATS = [
-  { k: '主刷', life: `sensor.${VAC_KEY}_brush_life_level_p_12_1`, left: `sensor.${VAC_KEY}_brush_left_time_p_12_2`, unit: '小时' },
-  { k: '边刷', life: `sensor.${VAC_KEY}_brush_life_level_p_13_1`, left: `sensor.${VAC_KEY}_brush_left_time_p_13_2`, unit: '小时' },
-  { k: '滤芯', life: `sensor.${VAC_KEY}_filter_life_level_p_14_1`, left: `sensor.${VAC_KEY}_filter_left_time_p_14_2`, unit: '小时' },
-  { k: '集尘袋', life: `sensor.${VAC_KEY}_dust_bag_life_level_p_19_1`, left: `sensor.${VAC_KEY}_dust_bag_left_time_p_19_2`, unit: '小时' },
-  { k: '滚筒', life: `sensor.${VAC_KEY}_roller_life_level_p_24_1`, left: `sensor.${VAC_KEY}_roller_left_time_p_24_2`, unit: '小时' }
+  { k: '主刷', life: `sensor.${VAC_KEY}_brush_life_level_p_12_1`, left: `sensor.${VAC_KEY}_brush_left_time_p_12_2`, unit: '小时', reset: `button.${VAC_KEY}_reset_brush_life_a_12_1` },
+  { k: '边刷', life: `sensor.${VAC_KEY}_brush_life_level_p_13_1`, left: `sensor.${VAC_KEY}_brush_left_time_p_13_2`, unit: '小时', reset: `button.${VAC_KEY}_reset_brush_life_a_13_1` },
+  { k: '滤芯', life: `sensor.${VAC_KEY}_filter_life_level_p_14_1`, left: `sensor.${VAC_KEY}_filter_left_time_p_14_2`, unit: '小时', reset: `button.${VAC_KEY}_reset_filter_life_a_14_1` },
+  { k: '集尘袋', life: `sensor.${VAC_KEY}_dust_bag_life_level_p_19_1`, left: `sensor.${VAC_KEY}_dust_bag_left_time_p_19_2`, unit: '小时', reset: `button.${VAC_KEY}_reset_dust_bag_life_a_19_1` },
+  { k: '滚筒', life: `sensor.${VAC_KEY}_roller_life_level_p_24_1`, left: `sensor.${VAC_KEY}_roller_left_time_p_24_2`, unit: '小时', reset: `button.${VAC_KEY}_reset_roller_life_a_24_1` }
 ];
 
 /* demo 值 */

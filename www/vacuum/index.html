@@ -102,8 +102,11 @@
   }
   .lockbadge {
     position: absolute; left: 10px; top: 10px; width: 28px; height: 28px; border-radius: 7px;
-    background: rgba(255,255,255,.9); box-shadow: 0 1px 4px rgba(0,0,0,.08); display: grid; place-items: center; color: #8a8a90;
+    background: rgba(255,255,255,.9); box-shadow: 0 1px 4px rgba(0,0,0,.08); display: grid; place-items: center;
+    color: #8a8a90; cursor: pointer; border: 0; z-index: 2;
   }
+  .lockbadge:hover { color: #4a90e2; }
+  .lockbadge.locked { color: #e88300; background: #fff3e2; }
 
   /* ---------- 右侧信息卡 ---------- */
   .maprow { display: flex; gap: 12px; flex: 1; min-height: 0; }
@@ -168,7 +171,14 @@
   .act2:hover { border-color: #e2e4ea; background: #fbfbfd; }
   .act2 svg { width: 20px; height: 20px; color: #5b6b82; }
 
-  .mat { background: #fff; border: 1px solid #f0f1f4; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .mat { background: #fff; border: 1px solid #f0f1f4; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+  .mat:hover { border-color: #dfe3ea; }
+  .mat-reset { float: right; margin-top: 6px; border: 1px solid #e6e8ee; background: #fafbfc; color: #6b7280;
+    border-radius: 7px; padding: 3px 8px; font-size: 10.5px; cursor: pointer; font-family: inherit; }
+  .mat-reset:hover { color: #e88300; border-color: #f0c188; }
+  .quick .q[data-setting], .stats > div, .roomnow { cursor: pointer; }
+  .quick .q[data-setting]:hover { color: #4a90e2; }
+  .stats > div:hover { background: #fafbfc; }
   .mat .t { display: flex; justify-content: space-between; font-size: 12.5px; color: #3d3d42; margin-bottom: 7px; }
   .mat .t span { color: var(--sub); font-size: 11px; }
   .bar { height: 6px; border-radius: 6px; background: #f0f1f4; overflow: hidden; }
@@ -244,9 +254,9 @@
             <div id="hotspots"></div>
           </div>
         </div>
-        <div class="lockbadge">
+        <button class="lockbadge" id="lockBadge" title="锁定地图：禁止误触缩放/选房间">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        </div>
+        </button>
         <div class="zoombox">
           <button id="trailBtn" class="wide" title="显示/隐藏清扫轨迹">轨迹</button>
           <button id="zoomIn">+</button>
@@ -305,8 +315,9 @@
 </div>
 
 <script src="wb-hass.js?v=1"></script>
-<script src="data.js?v=14"></script>
+<script src="wb-ui.js?v=1"></script>
+<script src="data.js?v=15"></script>
 <script src="live-map.js?v=6"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

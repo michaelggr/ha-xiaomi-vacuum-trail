@@ -504,11 +504,14 @@
     const q = $('#quick');
     if (q) {
       const rows = [
-        ['扫拖模式', stateOf(`select.${VAC_KEY}_sweep_mop_type_p_2_4`) || '--'],
-        ['拖地水量', stateOf(`select.${VAC_KEY}_mop_water_output_level_p_2_10`) || '--'],
-        ['自动集尘', stateOf(`switch.${VAC_KEY}_auto_dust_arrest_p_2_32`) === 'on' ? '开启' : '关闭']
+        ['扫拖模式', `select.${VAC_KEY}_sweep_mop_type_p_2_4`],
+        ['拖地水量', `select.${VAC_KEY}_mop_water_output_level_p_2_10`],
+        ['自动集尘', `switch.${VAC_KEY}_auto_dust_arrest_p_2_32`]
       ];
-      q.innerHTML = rows.map(r => `<div class="q"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+      q.innerHTML = rows.map(([label, eid]) => {
+        const val = eid.startsWith('switch.') ? (stateOf(eid) === 'on' ? '开启' : '关闭') : (stateOf(eid) || '--');
+        return `<div class="q" data-setting="${eid}" title="点击跳转到该设置"><span>${label}</span><b>${val}</b></div>`;
+      }).join('');
     }
   }
 
@@ -590,9 +593,10 @@
       const left = numOf(m.left);
       const pct = life == null ? 0 : Math.max(0, Math.min(100, life));
       const cls = pct < 20 ? 'low' : pct < 50 ? 'warn' : '';
-      html += `<div class="mat">
+      html += `<div class="mat" data-e="${m.life}" title="点击查看详情">
         <div class="t"><b>${m.k}</b><span>剩余 ${left == null ? '--' : left + ' ' + m.unit} · ${pct}%</span></div>
         <div class="bar ${cls}"><i style="width:${pct}%"></i></div>
+        <button class="mat-reset" data-reset="${m.reset}" title="更换耗材后重置寿命">重置寿命</button>
       </div>`;
     }
     const st = stateOf(V.vac);
@@ -660,10 +664,74 @@
   });
   $('#liveBtn').addEventListener('click', () => {
     // 该机型没有机器人摄像头，改为弹出设备详情
-    try {
-      const el = window.parent.document.querySelector('home-assistant');
-      el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: V.vac }, bubbles: true, composed: true }));
-    } catch (e) { /* 独立打开时忽略 */ }
+    if (window.__wbUI) window.__wbUI.openInfo(V.vac);
+  });
+
+  /* ---------------- 补充交互：地图锁定 / 信息块 / 快捷行 / 耗材 ---------------- */
+  const ui = window.__wbUI;
+  function info(entityId) { if (ui) ui.openInfo(entityId); }
+
+  // 地图锁定：锁定后禁用滚轮/点击选房间，防止误触；再点解锁
+  let mapLocked = false;
+  const lockBadge = document.getElementById('lockBadge');
+  if (lockBadge) lockBadge.addEventListener('click', () => {
+    mapLocked = !mapLocked;
+    lockBadge.classList.toggle('locked', mapLocked);
+    lockBadge.title = mapLocked ? '地图已锁定，点击解锁' : '锁定地图：禁止误触缩放/选房间';
+    const lm = window.__wbLiveMap;
+    if (lm) lm.opts.locked = mapLocked;
+    if (ui) ui.toast(mapLocked ? '地图已锁定' : '地图已解锁');
+  });
+
+  // 右侧信息：电量 / 状态 / 坐标 → 设备详情
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('.side .row1') || t.closest('.side .name') || t.closest('.side .coord')) {
+      info(V.vac); return;
+    }
+    // 上次面积 / 上次清扫 → 跳到耗材与记录页
+    if (t.closest('.stats > div')) {
+      const tab = document.querySelector('#tabs [data-tab="mats"]');
+      if (tab) tab.click();
+      return;
+    }
+    // 所在房间 → 地图定位到该房间
+    if (t.closest('.roomnow')) {
+      const name = (document.getElementById('roomNow') || {}).textContent || '';
+      const lm = window.__wbLiveMap;
+      if (lm && lm.focusRoom(name.trim())) {
+        if (ui) ui.toast('已定位：' + name);
+      } else if (lm && lm.position) {
+        lm.setZoom(2);
+        if (ui) ui.toast('已放大到机器人附近');
+      } else if (ui) ui.toast('当前位置未落在已建图房间');
+      return;
+    }
+    // 快捷行 → 跳到清洁设置并高亮对应项
+    const q = t.closest('.quick .q[data-setting]');
+    if (q) {
+      const tab = document.querySelector('#tabs [data-tab="settings"]');
+      if (tab) tab.click();
+      const key = q.getAttribute('data-setting');
+      setTimeout(() => {
+        const row = document.querySelector(`#settings [data-e="${key}"]`) || document.querySelector(`#settings [data-sw="${key}"]`);
+        if (row) {
+          row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          row.style.outline = '2px solid #4a90e2';
+          setTimeout(() => { row.style.outline = ''; }, 2200);
+        }
+      }, 120);
+      return;
+    }
+    // 耗材卡 → 打开对应寿命传感器详情；重置按钮 → 调用重置动作
+    const reset = t.closest('[data-reset]');
+    if (reset) {
+      call('button', 'press', { entity_id: reset.getAttribute('data-reset') });
+      if (ui) ui.toast('已发送耗材重置指令');
+      return;
+    }
+    const mat = t.closest('.mat[data-e]');
+    if (mat) { info(mat.getAttribute('data-e')); return; }
   });
 
   /* 地图缩放 */

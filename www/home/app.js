@@ -54,10 +54,21 @@
   /* ---------------- 导航 ---------------- */
   function renderNav() {
     const el = document.querySelector('.nav');
-    el.innerHTML = NAV.map(n =>
-      `<a class="${n.on ? 'on' : ''}" href="${n.href}"${n.top ? ' target="_top"' : ''}>${svg(n.icon)}${n.txt}</a>`
+    el.innerHTML = NAV.map((n, i) =>
+      `<a class="${n.on ? 'on' : ''}" data-nav="${i}" href="${n.href}"${n.top ? ' target="_top"' : ''}>${svg(n.icon)}${n.txt}</a>`
     ).join('');
   }
+  // 站内锚点：切换高亮并平滑滚动；跨视图导航交给 href + target=_top
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.nav a[data-nav]');
+    if (!a) return;
+    document.querySelectorAll('.nav a').forEach(x => x.classList.toggle('on', x === a));
+    const href = a.getAttribute('href');
+    if (href && href.charAt(0) === '#') {
+      const target = document.querySelector(href);
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+  });
 
   /* ---------------- 环境条 ---------------- */
   function aqiOf(pm) {
@@ -76,7 +87,7 @@
       let txt;
       if (it.digits === 0) txt = String(Math.round(v));
       else txt = v.toFixed(it.digits).replace(/0+$/, '').replace(/\.$/, '');
-      html += `<div class="item"><span class="k">${it.k}</span><span class="v">${txt}<small>${it.unit || ''}</small></span></div>`;
+      html += `<div class="item" data-e="${it.e}" title="查看 ${it.k} 详情"><span class="k">${it.k}</span><span class="v">${txt}<small>${it.unit || ''}</small></span></div>`;
     }
     html += `<div class="deco">${svg('sparkle')}</div>`;
     $('#envbar').innerHTML = html;
@@ -108,7 +119,7 @@
     $('#now').innerHTML = NOW.map(n => {
       const s = stateOf(n.e);
       const txt = (n.map && n.map[s]) || s || '--';
-      return `<div class="row">
+      return `<div class="row" data-e="${n.e}" title="查看 ${n.n} 详情">
         <span class="ico">${svg(n.icon)}</span>
         <span class="txt"><div class="t1">${n.n}</div><div class="t2">${txt}</div></span>
         <span class="ch">${svg('chevron')}</span>
@@ -140,7 +151,7 @@
       } else {
         val = s || '—';
       }
-      return `<div class="app">
+      return `<div class="app" data-e="${a.e}"${a.view ? ` data-view="${a.view}"` : ''} title="查看 ${a.n}">
         <span class="ch">${svg('chevron')}</span>
         <span class="ico">${svg(a.icon)}</span>
         <div class="nm">${a.n}</div>
@@ -152,6 +163,28 @@
   }
 
   /* ---------------- 交互 ---------------- */
+  let dragBar = null;     // 当前拖拽的亮度条；记住元素本身，拖出范围也能继续调光
+  function setBrightness(eid, bar, clientX) {
+    const r = bar.getBoundingClientRect();
+    const pct = Math.max(4, Math.min(100, Math.round((clientX - r.left) / r.width * 100)));
+    call('light', 'turn_on', { entity_id: eid, brightness_pct: pct });
+    bar.querySelector('i').style.width = pct + '%';
+    bar.querySelector('u').style.left = pct + '%';
+  }
+  document.addEventListener('pointerdown', e => {
+    const bar = e.target.closest('.lcard .bar');
+    if (!bar) return;
+    dragBar = bar;
+    setBrightness(bar.closest('.lcard').getAttribute('data-e'), bar, e.clientX);
+  });
+  document.addEventListener('pointermove', e => {
+    if (dragBar) setBrightness(dragBar.closest('.lcard').getAttribute('data-e'), dragBar, e.clientX);
+  });
+  document.addEventListener('pointerup', () => {
+    if (!dragBar) return;
+    dragBar = null;
+    setTimeout(sync, 350);
+  });
   document.addEventListener('click', e => {
     const pw = e.target.closest('[data-pw]');
     if (pw) {
@@ -162,23 +195,58 @@
     }
     const card = e.target.closest('.lcard[data-e]');
     if (card) {
-      const eid = card.getAttribute('data-e');
       const bar = e.target.closest('.bar');
       if (bar) {
-        const r = bar.getBoundingClientRect();
-        const pct = Math.max(4, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
-        call('light', 'turn_on', { entity_id: eid, brightness_pct: pct });
-        setTimeout(sync, 350);
+        // 同时兼容点击与拖拽：pointer 已处理时 dragBar 非空，跳过避免重复调用
+        if (!dragBar) setBrightness(card.getAttribute('data-e'), bar, e.clientX);
         return;
       }
+      const eid = card.getAttribute('data-e');
       call('light', 'toggle', { entity_id: eid });
       setTimeout(sync, 350);
+      return;
+    }
+    // 环境条 / 家中此刻 / 家电卡：打开对应设备详情（扫地机卡直达视图）
+    const env = e.target.closest('.envbar .item[data-e]');
+    if (env) { window.__wbUI && window.__wbUI.openInfo(env.getAttribute('data-e')); return; }
+    const row = e.target.closest('.now .row[data-e]');
+    if (row) { window.__wbUI && window.__wbUI.openInfo(row.getAttribute('data-e')); return; }
+    const app = e.target.closest('.app[data-e]');
+    if (app && !e.target.closest('a.tag')) {
+      const view = app.getAttribute('data-view');
+      if (view && window.__wbUI) window.__wbUI.go(view);
+      else if (window.__wbUI) window.__wbUI.openInfo(app.getAttribute('data-e'));
+      return;
     }
   });
+  // 全部灯光：切换全屋灯组（真实实体）
   $('#allLights').addEventListener('click', e => {
     e.preventDefault();
     call('light', 'toggle', { entity_id: 'light.mijia_cn_group_2111912980119552000_group3_s_2_light' });
+    if (window.__wbUI) window.__wbUI.toast('已切换全屋灯光');
     setTimeout(sync, 400);
+  });
+  // 展开全部：把设备清单渲染成更多卡片，再点收起
+  let appsExpanded = false;
+  $('#allApps').addEventListener('click', e => {
+    e.preventDefault();
+    appsExpanded = !appsExpanded;
+    const link = e.currentTarget;
+    link.childNodes[0].nodeValue = appsExpanded ? '收起 ' : '展开全部 ';
+    const extra = $('#appGridExtra');
+    if (extra) extra.remove();
+    if (appsExpanded) {
+      const box = document.createElement('div');
+      box.id = 'appGridExtra';
+      box.className = 'apps';
+      box.style.marginTop = '10px';
+      box.innerHTML = ALL_APPS.map(a => `<div class="app" data-e="${a.e}"${a.view ? ` data-view="${a.view}"` : ''}>
+        <span class="ch">${svg('chevron')}</span>
+        <span class="ico">${svg(a.icon)}</span>
+        <div class="nm">${a.n}</div><div class="k">${a.k}</div>
+        <div class="v">${(stateOf(a.e) || '—').slice(0, 24)}</div></div>`).join('');
+      link.parentNode.parentNode.insertBefore(box, $('#appGrid').nextSibling);
+    }
   });
 
   /* ---------------- 主循环 ---------------- */
