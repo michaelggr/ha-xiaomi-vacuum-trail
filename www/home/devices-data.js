@@ -199,10 +199,16 @@ const DEVICE_GROUPS = [
     { n: "xiaomusic-2026-05-17-15-11-24", icon: 'docker', e: 'switch.zspace_xiaomusic_2026_05_17_15_11_2', k: '容器状态', kind: 'onoff' },
     { n: "xiaoya", icon: 'docker', e: 'switch.zspace_xiaoya', k: '容器状态', kind: 'onoff' },
     { n: "XYBotV2", icon: 'docker', e: 'switch.zspace_xybotv2', k: '容器状态', kind: 'onoff' }
+  ]},
+  // ---------- 虚拟机：极空间 Z4Pro VM（HA 只暴露运行状态，无开关实体） ----------
+  { cat: '虚拟机', title: '极空间 Z4Pro 虚拟机', items: [
+    { n: 'HomeAssistant 虚拟机', icon: 'vm', e: 'binary_sensor.zspace_vm_zspace_dgoxt5d60y5n8y3t_running', k: '运行状态', kind: 'onoff' },
+    { n: 'Win10 虚拟机', icon: 'vm', e: 'binary_sensor.zspace_vm_win10_running', k: '运行状态', kind: 'onoff' },
+    { n: 'fn 虚拟机', icon: 'vm', e: 'binary_sensor.zspace_vm_zspace_dg2pisp9kao12frl_running', k: '运行状态', kind: 'onoff' }
   ]}
 ];
 
-const DEVICE_CATS = ['全部', '家电', '影音', '窗帘', '灯光', '安防', '插座', '面板', '服务'];
+const DEVICE_CATS = ['全部', '家电', '影音', '窗帘', '灯光', '安防', '插座', '面板', '服务', '虚拟机'];
 
 /* 独立打开时的兜底状态 */
 const DEMO_DEVICES = {
@@ -318,5 +324,9 @@ const DEMO_DEVICES = {
   'switch.zspace_xiaoya': 'off',
   'switch.zspace_xybotv2': 'off',
   'switch.giot_cn_1163256502_v8icm_on_p_2_1': 'on',
-  'switch.yutai_cn_1169491348_fsov7m_on_p_2_1': 'on'
+  'switch.yutai_cn_1169491348_fsov7m_on_p_2_1': 'on',
+  // 虚拟机运行状态兜底（与 HA 当前状态一致）
+  'binary_sensor.zspace_vm_zspace_dgoxt5d60y5n8y3t_running': 'on',
+  'binary_sensor.zspace_vm_win10_running': 'on',
+  'binary_sensor.zspace_vm_zspace_dg2pisp9kao12frl_running': 'off'
 };

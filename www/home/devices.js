@@ -36,6 +36,7 @@
     // 服务类图标：NAS 主机用塔式机箱，Docker 用集装箱
     nas: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="7" r="1.2"/><path d="M8 11h8M8 14h8M8 17h5"/>',
     docker: '<rect x="3" y="12" width="4" height="4"/><rect x="8" y="12" width="4" height="4"/><rect x="13" y="12" width="4" height="4"/><rect x="18" y="12" width="3" height="4"/><rect x="8" y="7" width="4" height="4"/><path d="M3 18h18l-1.5 2H4.5z"/>',
+    vm: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 8h4M7 11h8"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>'
   };
   function svg(name) {
