@@ -23,8 +23,11 @@ async def async_setup_platform(hass, config, async_add_entities,
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                             async_add_entities: AddEntitiesCallback) -> None:
-    """本集成目前走 YAML，这里留空以兼容后续迁移到 UI 配置。"""
-    return
+    """UI 配置模式：从 hass.data 取 recorder 建实体。"""
+    recorder = (hass.data.get(DOMAIN) or {}).get('recorder')
+    if recorder is None:
+        return
+    async_add_entities([VacuumTrailSensor(recorder)])
 
 
 class VacuumTrailSensor(SensorEntity):

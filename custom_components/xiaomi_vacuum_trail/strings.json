@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接米家扫地机",
+        "description": "填写米家账号密码以自动登录；若登录触发二次验证，请按提示在手机米家 App 确认后重试。也可勾选「使用 Cookie」直接粘贴已抓取的 cookie JSON（需含 ssecurity）。",
+        "data": {
+          "user": "米家账号（手机号）",
+          "password": "密码",
+          "model": "设备型号",
+          "did": "设备 DID（可选，自动推断）",
+          "uid": "米家 UID（可选）",
+          "device_id": "设备标识 deviceId（可选，固定可免重复验证）",
+          "use_cookie": "改用 Cookie 登录",
+          "cookie_json": "Cookie JSON（含 ssecurity 等字段）"
+        }
+      },
+      "verify": {
+        "title": "等待二次验证",
+        "description": "请在手机米家 App 确认本次登录请求（验证码/推送），然后点提交重试。\n验证链接：{url}",
+        "data": {}
+      }
+    },
+    "error": {
+      "login_failed": "登录失败，请检查账号密码，或改用 Cookie 方式。",
+      "invalid_cookie": "Cookie 无效：需为包含 ssecurity 字段的 JSON。",
+      "still_verify": "尚未完成二次验证，请在手机米家确认后再试。"
+    },
+    "abort": {
+      "already_configured": "该集成已配置（仅支持单台设备）。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "选项设置",
+        "description": "调整轮询间隔、绑定实体；勾选重新登录可刷新会话，或粘贴新 Cookie。",
+        "data": {
+          "interval": "轮询间隔（秒，2-120）",
+          "vacuum_entity": "扫地机实体 ID（可选）",
+          "siid": "位置 SIID",
+          "piid": "位置 PIID",
+          "relogin": "重新用账号密码登录刷新会话",
+          "cookie_json": "粘贴新 Cookie JSON（覆盖会话）"
+        }
+      }
+    },
+    "error": {
+      "login_failed": "重新登录失败，请检查账号密码。",
+      "invalid_cookie": "Cookie 无效：需为包含 ssecurity 字段的 JSON。"
+    }
+  }
+}

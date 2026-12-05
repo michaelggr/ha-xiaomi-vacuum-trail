@@ -28,61 +28,42 @@
    https://github.com/michaelggr/ha-xiaomi-vacuum-trail
    ```
 3. 搜索 **Xiaomi Vacuum Trail** → 下载 → 重启 HA
-4. 在 `configuration.yaml` 添加配置（见下）
 
 ### 手动安装
 
 把 `custom_components/xiaomi_vacuum_trail/` 复制到 HA 配置目录的 `custom_components/` 下，重启 HA。
 
-## 配置
+## 配置（UI）
 
-### 1. 凭据（二选一）
+**所有登录信息都在集成设置界面填写**，无需编辑任何文件：
 
-米家账号与设备参数属于敏感信息，**不要写进公开仓库**。
+1. 设置 → 设备与服务 → **添加集成** → 搜索 **Xiaomi Vacuum Trail**
+2. 填写：
+   - **米家账号 / 密码**
+   - **设备型号**（默认 `xiaomi.vacuum.qv41cn`）
+   - **设备 DID / 米家 UID**（可选，会自动从 vacuum 实体推断）
+   - **deviceId**（可选；固定它可在二次验证后免重复验证）
+3. 如果触发**二次验证**：表单会给出验证链接，在手机米家 App 确认后点提交重试即可。
+4. 也可以勾选「使用 Cookie」直接粘贴已抓取的 cookie JSON（需含 `ssecurity`），跳过登录。
 
-**方式 A（推荐）**：写入集成目录的 `_vac/credentials.json`：
+登录拿到的会话（ssecurity/serviceToken 等）保存在 HA 的 config entry 中，**不会写入仓库目录**。
 
-```json
-{
-  "model": "xiaomi.vacuum.qv41cn",
-  "did": "你的设备did",
-  "uid": "你的米家uid",
-  "user": "米家账号",
-  "password": "米家密码"
-}
-```
+后续要改轮询间隔、绑定实体、或刷新登录（cookie 过期时），在集成卡片点 **配置/选项** 即可。
 
-同时在 `_vac/cookies.json` 放入已登录的米家 cookie（含 `ssecurity`、`serviceToken`、`passToken`、`userId`、`deviceId`），
-该文件会被 `.gitignore` 排除，不会进版本库。
+> 会话过期后集成会自动降级到缓存地图；在集成选项里点「重新登录」即可恢复实时数据。
 
-**方式 B**：在 `configuration.yaml` 用 `!secret` 引用：
+### 旧版 YAML 配置（兼容）
 
-```yaml
-xiaomi_vacuum_trail:
-  model: !secret vac_model
-  did: !secret vac_did
-  uid: !secret vac_uid
-  user: !secret vac_user
-  password: !secret vac_password
-```
-
-### 2. 集成配置
+v1.0 的 `configuration.yaml` 方式仍可用，但**不要与 UI 配置同时启用**（会创建两个实例）。
+迁移到 UI 时请先把 YAML 里的 `xiaomi_vacuum_trail:` 段删除或注释。
 
 ```yaml
 xiaomi_vacuum_trail:
-  # 可选：不填则从 vacuum 实体 id 自动推断 did
-  did: "1234567890"
-  # 可选：不填则自动找 xiaomi_cn 的 vacuum 实体
-  vacuum_entity: vacuum.xiaomi_cn_1234567890_qv41cn
-  # 轮询间隔（秒），默认 4，范围 2-120
   interval: 4
-  # 位置属性（默认 siid=10, piid=4）
-  siid: 10
-  piid: 4
+  did: "1234567890"
+  vacuum_entity: vacuum.xiaomi_cn_1234567890_qv41cn
+  model / uid / user / password: 用 !secret 引用
 ```
-
-> 若 cookie 中的 `ssecurity` 过期，集成会自动降级到缓存地图；
-> 在手机上完成米家二次验证并更新 `_vac/cookies.json` 后，无需改代码即可恢复实时数据。
 
 ## WebSocket 接口
 

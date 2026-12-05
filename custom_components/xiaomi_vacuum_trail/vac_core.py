@@ -7,6 +7,7 @@
 """
 import base64
 import hashlib
+import http.cookiejar
 import json
 import os
 import random
@@ -40,6 +41,10 @@ CRED_FILE = os.path.join(_VAC_DIR, "credentials.json")
 CACHE_FILE = os.path.join(_BASE_DIR, "map_cache.bin")
 
 
+# config flow 注入的会话（内存优先，避免把 ssecurity/serviceToken 落到仓库目录）
+_SESSION: dict = {}
+
+
 def configure(model=None, did=None, uid=None, user=None, pwd=None) -> bool:
     """注入账号与设备参数；未显式传入时回退到本地凭据文件。"""
     global MODEL, DID, UID_NUM, USER, PWD, OBJ_NAME
@@ -58,6 +63,85 @@ def configure(model=None, did=None, uid=None, user=None, pwd=None) -> bool:
     if UID_NUM and DID:
         OBJ_NAME = f"{UID_NUM}/{DID}/0"
     return bool(MODEL and DID and UID_NUM)
+
+
+def set_session(session: dict | None) -> None:
+    """由 config flow 注入米家会话（ssecurity/serviceToken/passToken/userId/deviceId）。
+    传入 None 时清空，回退到文件。"""
+    global _SESSION
+    _SESSION = dict(session or {})
+
+
+def get_device_id() -> str:
+    """固定的米家 deviceId：二次验证依赖同一设备标识延续。"""
+    if _SESSION.get("deviceId"):
+        return _SESSION["deviceId"]
+    if os.path.exists(DEVFILE):
+        did_ = open(DEVFILE).read().strip()
+        if did_:
+            return did_
+    did_ = "".join(random.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(6))
+    os.makedirs(_VAC_DIR, exist_ok=True)
+    with open(DEVFILE, "w") as fh:
+        fh.write(did_)
+    return did_
+
+
+def login(user: str, password: str, device_id: str | None = None) -> dict:
+    """用账号密码登录米家，返回会话 dict。
+    需要二次验证时返回 {'need_verify': True, 'notification_url': ...}；
+    失败返回 {'error': '...'}。不写文件，由调用方决定持久化方式。"""
+    agent = "mihome-probe APP/com.xiaomi.mihome APPV/10.5.201"
+    devid = device_id or get_device_id()
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    headers = {"User-Agent": agent,
+               "Content-Type": "application/x-www-form-urlencoded"}
+
+    def cookie_dict() -> dict:
+        return {c.name: c.value for c in jar}
+
+    try:
+        # 1) 取登录签名
+        url = ("https://account.xiaomi.com/pass/serviceLogin"
+               "?sid=xiaomiio&_json=true&userId=" + user)
+        req = urllib.request.Request(url, headers={**headers, "Cookie": f"userId={user}; deviceId={devid}; sdkVersion=accountsdk-18.8.15"})
+        r = opener.open(req, timeout=20).read().decode("utf-8", "replace")
+        sign = _to_json(r).get("_sign")
+
+        # 2) 提交账号密码（密码 md5 大写）
+        fields = {
+            "sid": "xiaomiio", "hash": hashlib.md5(password.encode()).hexdigest().upper(),
+            "callback": "https://sts.api.io.mi.com/sts",
+            "qs": "%3Fsid%3Dxiaomiio%26_json%3Dtrue",
+            "user": user, "_sign": sign or "", "_json": "true",
+        }
+        body = urllib.parse.urlencode(fields).encode()
+        req = urllib.request.Request(
+            "https://account.xiaomi.com/pass/serviceLoginAuth2", data=body, headers=headers)
+        j = _to_json(opener.open(req, timeout=20).read().decode("utf-8", "replace"))
+
+        if "ssecurity" not in j:
+            notice = j.get("notificationUrl")
+            if notice:
+                return {"need_verify": True, "notification_url": notice}
+            return {"error": f"登录失败: code={j.get('code')} desc={j.get('desc')}"}
+
+        # 3) 访问 location 换取 serviceToken（写入 cookiejar）
+        if j.get("location"):
+            opener.open(urllib.request.Request(j["location"], headers=headers), timeout=20).read()
+
+        session = cookie_dict()
+        session.update({
+            "ssecurity": j["ssecurity"],
+            "userId": str(j.get("userId") or user),
+            "deviceId": devid,
+        })
+        if session.get("serviceToken"):
+            session["yetAnotherServiceToken"] = session["serviceToken"]
+        return {"session": session}
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"登录异常: {exc}"}
 
 
 # ---------- RC4（米家 API 签名用） ----------
@@ -139,10 +223,13 @@ def _to_json(text: str) -> dict:
 
 
 def load_session() -> dict:
-    """读取缓存 cookie。"""
+    """读取会话：优先 config flow 注入的内存会话，回退到本地 cookie 文件。"""
+    if _SESSION.get("ssecurity"):
+        return dict(_SESSION)
     if os.path.exists(COOKIE_FILE):
         try:
-            return json.load(open(COOKIE_FILE))
+            with open(COOKIE_FILE, encoding="utf-8") as fh:
+                return json.load(fh)
         except Exception:
             pass
     return {}
@@ -162,8 +249,9 @@ def refresh_session() -> bool:
 
     # 带 passToken 调 serviceLogin，通常能直接换到 ssecurity
     try:
+        user_id = cached.get("userId") or USER
         url = ("https://account.xiaomi.com/pass/serviceLogin?sid=xiaomiio&_json=true"
-               "&userId=" + USER)
+               "&userId=" + str(user_id))
         r = _http(url, {**h, "Cookie": cookies})
         j = _to_json(r)
         if j.get("ssecurity"):
@@ -174,7 +262,13 @@ def refresh_session() -> bool:
                 m = [x for x in r2.split("\n") if "serviceToken" in x]
             cached["ssecurity"] = j["ssecurity"]
             cached["userId"] = j.get("userId", cached.get("userId"))
-            json.dump(cached, open(COOKIE_FILE, "w"))
+            # 同步内存会话（config flow 注入场景），再落文件缓存
+            if _SESSION:
+                _SESSION.update(cached)
+                set_session(_SESSION)
+            os.makedirs(_VAC_DIR, exist_ok=True)
+            with open(COOKIE_FILE, "w", encoding="utf-8") as fh:
+                json.dump(cached, fh)
             return True
     except Exception as exc:
         print("刷新会话失败:", exc)

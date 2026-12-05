@@ -27,3 +27,8 @@ CONF_MODEL = 'model'
 CONF_UID = 'uid'
 CONF_USER = 'user'
 CONF_PWD = 'password'
+# config flow 专用
+CONF_COOKIE = 'cookie_json'      # 直接粘贴完整 cookie JSON（跳过登录）
+CONF_DEVICE_ID = 'device_id'     # 固定米家 deviceId（二次验证依赖它）
+CONF_SESSION = 'session'         # 登录后拿到的会话 dict，存入 entry.data
+DEFAULT_MODEL = 'xiaomi.vacuum.qv41cn'
