@@ -33,6 +33,9 @@
     pump: '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/>',
     mosquito: '<circle cx="12" cy="9" r="4"/><path d="M12 5V3M9 6 7 4M15 6l2-2"/><path d="M8 14v4M16 14v4M8 18h8"/>',
     lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/>',
+    // 服务类图标：NAS 主机用塔式机箱，Docker 用集装箱
+    nas: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="7" r="1.2"/><path d="M8 11h8M8 14h8M8 17h5"/>',
+    docker: '<rect x="3" y="12" width="4" height="4"/><rect x="8" y="12" width="4" height="4"/><rect x="13" y="12" width="4" height="4"/><rect x="18" y="12" width="3" height="4"/><rect x="8" y="7" width="4" height="4"/><path d="M3 18h18l-1.5 2H4.5z"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>'
   };
   function svg(name) {
