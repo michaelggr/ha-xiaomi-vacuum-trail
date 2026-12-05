@@ -8,7 +8,6 @@ const DEVICE_GROUPS = [
     { n: '南阳台洗衣机', icon: 'washer', e: 'sensor.mibx5_cn_2150251760_f83_status_p_2_2', k: '运行状态', kind: 'text' },
     { n: '冰箱', icon: 'fridge', e: 'number.54133572_currentcoldstoragetempc', k: '冷藏实时温度', unit: '°C', kind: 'number', view: '/lovelace/fridge' },
     { n: '扫地机器人', icon: 'vacuum', e: 'vacuum.xiaomi_cn_1215046992_qv41cn', k: '清扫状态', kind: 'vacuum', view: '/lovelace/vacuum' },
-    { n: '3D 打印机', icon: 'printer', e: 'sensor.a1mini_0300aa5a1600497_print_status', k: '打印状态', kind: 'text', view: '/lovelace/printer-room' },
     { n: '燃气热水器', icon: 'waterheater', e: 'water_heater.haier_0439cb0c2944_gas_water_heater', k: '热水状态', kind: 'onoff' }
   ]},
   { cat: '家电', title: '环境电器', items: [
@@ -16,10 +15,11 @@ const DEVICE_GROUPS = [
     { n: '客厅空调', icon: 'ac', e: 'climate.xiaomi_cn_2197292474_rrnh00', k: '空调状态', kind: 'climate' },
     { n: '主卫浴霸', icon: 'bath', e: 'climate.xiaomi_cn_945142061_v2', k: '浴霸状态', kind: 'climate' },
     { n: '新风空调', icon: 'ac', e: 'climate.bei_wo_xin_feng_kong_diao', k: '空调状态', kind: 'climate' },
-    { n: '电风扇', icon: 'fan', e: 'fan.jipin_cn_2033277764_011_s_2_fan', k: '风扇状态', kind: 'onoff' },
-    { n: '客厅电脑', icon: 'computer', e: 'switch.ke_ting_dian_nao', k: '电源状态', kind: 'onoff' }
+    { n: '电风扇', icon: 'fan', e: 'fan.jipin_cn_2033277764_011_s_2_fan', k: '风扇状态', kind: 'onoff' }
   ]},
-  { cat: '影音', title: '影音娱乐', items: [
+  { cat: '影音', title: '影音数码', items: [
+    { n: '3D 打印机', icon: 'printer', e: 'sensor.a1mini_0300aa5a1600497_print_status', k: '打印状态', kind: 'text', view: '/lovelace/printer-room' },
+    { n: '客厅电脑', icon: 'computer', e: 'switch.ke_ting_dian_nao', k: '电源状态', kind: 'onoff' },
     { n: '主卧投影', icon: 'tv', e: 'media_player.zhu_wo_jmgo_o3_0195_2', k: '播放状态', kind: 'media' },
     { n: '主卧音箱', icon: 'speaker', e: 'media_player.xiaomi_cn_338143536_lx5a', k: '播放状态', kind: 'media' },
     { n: '次卧音箱', icon: 'speaker', e: 'media_player.xiaomi_cn_419384462_lx5a', k: '播放状态', kind: 'media' },

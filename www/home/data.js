@@ -9,9 +9,10 @@ const NAV = [
   { txt: '能源', href: '/lovelace/power-stats', icon: 'energy', top: true }
 ];
 
-/* 家电主清单：按真实存在的设备实体维护，只放"家电"，灯光/窗帘/传感器归入各自控制页。
- * kind 决定状态文案的格式化方式：text 原样 / number 数值+单位 / climate 空调 / media 播放 /
- * onoff 开关 / vacuum 扫地机 / printer 打印机。view 有值时点击直达对应视图。 */
+/* 家电主清单：只放真正的家用电器（洗/冰/空/热/风/浴霸/新风/扫地机）。
+ * 判断标准：家电 = 家用电器；灯光归灯光、投影/音箱/电脑/打印机属影音数码，均不进本清单。
+ * kind 决定状态文案的格式化方式：text 原样 / number 数值+单位 / climate 空调 /
+ * onoff 开关 / vacuum 扫地机。view 有值时点击直达对应视图。 */
 const APPLIANCES = [
   { n: '南阳台洗衣机', icon: 'washer', e: 'sensor.mibx5_cn_2150251760_f83_status_p_2_2', k: '运行状态', kind: 'text' },
   { n: '冰箱',         icon: 'fridge', e: 'number.54133572_currentcoldstoragetempc', k: '冷藏实时温度', unit: '°C', kind: 'number' },
@@ -20,18 +21,8 @@ const APPLIANCES = [
   { n: '客厅空调',     icon: 'ac',     e: 'climate.xiaomi_cn_2197292474_rrnh00', k: '空调状态', kind: 'climate' },
   { n: '燃气热水器',   icon: 'waterheater', e: 'water_heater.haier_0439cb0c2944_gas_water_heater', k: '热水状态', kind: 'onoff' },
   { n: '电风扇',       icon: 'fan',    e: 'fan.jipin_cn_2033277764_011_s_2_fan', k: '风扇状态', kind: 'onoff' },
-  { n: '主卧投影',     icon: 'tv',     e: 'media_player.zhu_wo_jmgo_o3_0195_2', k: '播放状态', kind: 'media' },
-  { n: '3D 打印机',    icon: 'printer', e: 'sensor.a1mini_0300aa5a1600497_print_status', k: '打印状态', kind: 'text', view: '/lovelace/printer-room' },
-  { n: '主卧音箱',     icon: 'speaker', e: 'media_player.xiaomi_cn_338143536_lx5a', k: '播放状态', kind: 'media' },
-  { n: '次卧音箱',     icon: 'speaker', e: 'media_player.xiaomi_cn_419384462_lx5a', k: '播放状态', kind: 'media' },
-  { n: '北卧家庭屏',   icon: 'speaker', e: 'media_player.xiaomi_cn_865973730_x4b', k: '播放状态', kind: 'media' },
-  { n: '餐厅音箱',     icon: 'speaker', e: 'media_player.xiaomi_cn_801245573_l05b', k: '播放状态', kind: 'media' },
-  { n: '厨房音箱',     icon: 'speaker', e: 'media_player.xiaomi_cn_289729299_lx05', k: '播放状态', kind: 'media' },
-  { n: '主卫音箱',     icon: 'speaker', e: 'media_player.xiaomi_cn_316354768_lx05', k: '播放状态', kind: 'media' },
-  { n: '公卫音箱',     icon: 'speaker', e: 'media_player.xiaomi_cn_289326803_lx05', k: '播放状态', kind: 'media' },
   { n: '主卫浴霸',     icon: 'bath',   e: 'climate.xiaomi_cn_945142061_v2', k: '浴霸状态', kind: 'climate' },
-  { n: '新风空调',     icon: 'ac',     e: 'climate.bei_wo_xin_feng_kong_diao', k: '空调状态', kind: 'climate' },
-  { n: '客厅电脑',     icon: 'computer', e: 'switch.ke_ting_dian_nao', k: '电源状态', kind: 'onoff' }
+  { n: '新风空调',     icon: 'ac',     e: 'climate.bei_wo_xin_feng_kong_diao', k: '空调状态', kind: 'climate' }
 ];
 
 /* 环境条：没有的传感器会自动跳过 */
